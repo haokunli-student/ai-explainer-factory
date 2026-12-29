@@ -600,6 +600,24 @@
     },
   };
 
+  function renderFrame(ctx, w, h, animId, t, options) {
+    if (!ctx) return;
+    const opts = Object.assign(
+      {
+        accent: "#38bdf8",
+        secondary: "#f59e0b",
+        seed: hashStr(String(animId || "default")),
+        showGrid: false,
+      },
+      options || {}
+    );
+    const drawFn = RENDERERS[animId] || RENDERERS.bezier_morph_ribbon;
+    ctx.save();
+    if (opts.showGrid) drawGridBg(ctx, w, h, 0.06);
+    drawFn(ctx, w, h, t, opts);
+    ctx.restore();
+  }
+
   function mount(canvas, animId, options) {
     if (!canvas || !canvas.getContext) return { destroy() {} };
     const ctx = canvas.getContext("2d");
@@ -612,7 +630,6 @@
       },
       options || {}
     );
-    const drawFn = RENDERERS[animId] || RENDERERS.bezier_morph_ribbon;
     let rafId = 0;
     let alive = true;
     const start = performance.now();
@@ -623,8 +640,7 @@
       const h = canvas.height || 420;
       const t = (now - start) / 1000;
       ctx.clearRect(0, 0, w, h);
-      if (opts.showGrid) drawGridBg(ctx, w, h, 0.06);
-      drawFn(ctx, w, h, t, opts);
+      renderFrame(ctx, w, h, animId, t, opts);
       rafId = requestAnimationFrame(frame);
     }
 
@@ -642,6 +658,7 @@
     list() {
       return Object.keys(RENDERERS);
     },
+    renderFrame,
     mount,
   };
 })(typeof window !== "undefined" ? window : globalThis);

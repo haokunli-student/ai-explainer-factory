@@ -487,6 +487,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         cards.append({"title": "关键指标", "badge": "显著提升", "old_label": "旧版", "old_val": "基准", "new_label": "新版", "new_val": "跃迁", "old_scale": 0.35, "new_scale": 0.92, "gauge_pct": 90})
     c0, c1, c2 = cards[0], cards[1], cards[2]
 
+    canvas_anims = ep.get("canvas_anims") if isinstance(ep.get("canvas_anims"), dict) else {}
     s4_data_js = json.dumps({
         "c0_title": _sanitize_no_forbidden(str(c0.get("title") or "核心效率")),
         "c0_old_lbl": _sanitize_no_forbidden(str(c0.get("old_label") or "旧版")),
@@ -512,6 +513,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         "pr_rgb": pr_rgb,
         "sr_rgb": sr_rgb,
         "dr_rgb": dr_rgb,
+        "canvas_anims": canvas_anims,
     }, ensure_ascii=False)
 
     tl_public = {k: v for k, v in timeline.items() if k not in ("bgm_path", "sfx_path", "vo_wav_path")}
@@ -907,6 +909,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
   </div>
 
   <script src="assets/js/gsap.min.js"></script>
+  <script src="assets/js/procedural_animations.js"></script>
   <script>
     const TL_DATA = {tl_json};
     const CFG = {s4_data_js};
@@ -1295,12 +1298,31 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       }}
     }}
 
+    function drawProceduralBackdrop(t, actId) {{
+      if (!window.ProceduralAnimations || !window.ProceduralAnimations.renderFrame) return;
+      const animId = (CFG.canvas_anims || {{}})[actId];
+      if (!animId) return;
+      const sc = SCENES[actId];
+      const localT = sc ? Math.max(0, t - sc.start) : t;
+      ctx.save();
+      ctx.globalAlpha = IS_EXPLOSIVE ? 0.24 : 0.18;
+      ctx.translate(64, 410);
+      window.ProceduralAnimations.renderFrame(ctx, 952, 740, animId, localT, {{
+        accent: CFG.pri,
+        secondary: CFG.sec,
+        showGrid: false,
+      }});
+      ctx.restore();
+    }}
+
     const proxy = {{ t: 0 }};
     function renderCanvasAt() {{
       const t = proxy.t;
       ctx.clearRect(0, 0, 1080, 1920);
-      drawShockwaves(t);
       const s1 = SCENES.s01, s2 = SCENES.s02, s3 = SCENES.s03, s4 = SCENES.s04, s5 = SCENES.s05;
+      const activeAct = (t < s2.start) ? 's01' : (t < s3.start ? 's02' : (t < s4.start ? 's03' : (t < s5.start ? 's04' : 's05')));
+      drawProceduralBackdrop(t, activeAct);
+      drawShockwaves(t);
       if (t >= s1.start && t < s1.end + 0.05) drawAct1(t);
       if (t >= s2.start - 0.05 && t < s2.end + 0.05) drawAct2(t);
       if (t >= s3.start - 0.05 && t < s3.end + 0.05) drawAct3(t);

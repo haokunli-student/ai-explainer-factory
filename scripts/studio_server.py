@@ -490,6 +490,8 @@ def start_oneclick_job(options: dict) -> dict:
                 "s03": resolved.get("s03", {}).get("variant"),
                 "s04": resolved.get("s04", {}).get("variant"),
                 "s05": resolved.get("s05", {}).get("variant"),
+                "canvas_anims": resolved.get("canvas_anims"),
+                "beat_sync_hook": (resolved.get("anti_homogenization_plan") or {}).get("hook_archetype"),
             }
             _update_job(job, selected_styles=styles)
             _append_log(job, f"[Stage 3] 选定防重组合: {json.dumps(styles, ensure_ascii=False)}\n")
@@ -833,6 +835,22 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/meta":
             self.send_json({"voices": VOICES, "cover_styles": COVER_STYLES})
+            return
+
+        if path == "/api/animations":
+            try:
+                import canvas_animations
+                catalog = canvas_animations.ANIMATION_CATALOG
+                intents = canvas_animations.INTENT_TO_ANIMATIONS
+            except Exception:
+                catalog, intents = {}, {}
+            self.send_json({
+                "canvas_count": len(catalog),
+                "canvas_catalog": catalog,
+                "intent_map": intents,
+                "motion_profiles": motion_selector.DEFAULT_MOTION_POOL,
+                "layout_archetypes": motion_selector.DEFAULT_LAYOUT_ARCHETYPES,
+            })
             return
 
         if path == "/api/bgm":

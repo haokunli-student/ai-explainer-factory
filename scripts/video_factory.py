@@ -2012,6 +2012,24 @@ def main() -> None:
         src_extra = FACTORY_ROOT / "assets" / "js" / js_extra
         if src_extra.is_file():
             shutil.copy2(src_extra, build_dir / "assets" / "js" / js_extra)
+    proc_js_src = FACTORY_ROOT / "assets" / "js" / "procedural_animations.js"
+    if proc_js_src.is_file():
+        proc_js = proc_js_src.read_text(encoding="utf-8")
+        if "function mount(" in proc_js:
+            proc_js = (
+                proc_js.split("function mount(", 1)[0]
+                + "  global.ProceduralAnimations = {\n"
+                + "    list() { return Object.keys(RENDERERS); },\n"
+                + "    renderFrame,\n"
+                + "  };\n"
+                + "})(typeof window !== \"undefined\" ? window : globalThis);\n"
+            )
+        (build_dir / "assets" / "js" / "procedural_animations.js").write_text(proc_js, encoding="utf-8")
+    css_motion_src = FACTORY_ROOT / "assets" / "css" / "explainer_motions.css"
+    if css_motion_src.is_file():
+        css_dst = build_dir / "assets" / "css"
+        css_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(css_motion_src, css_dst / "explainer_motions.css")
     bgu_src = FACTORY_ROOT / "assets" / "js" / "BufferGeometryUtils.js"
     if bgu_src.is_file():
         shutil.copy2(bgu_src, build_dir / "assets" / "utils" / "BufferGeometryUtils.js")
