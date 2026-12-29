@@ -1337,11 +1337,92 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
     else:
         wf_cfg = SKILL_WORKFLOWS.get(workflow or "") if workflow else None
 
+    # Rotate copy archetypes deterministically and avoid recent duplicates from usage_history.json
+    copy_archetypes = ["contrarian", "cold_metric", "story_pain", "insider_teardown", "question_hook", "evolution_shift"]
+    recent_styles: list[str] = []
+    hist_path = FACTORY_ROOT / "state" / "usage_history.json"
+    if hist_path.is_file():
+        try:
+            hist_data = json.loads(hist_path.read_text(encoding="utf-8"))
+            if isinstance(hist_data, list):
+                recent_styles = [str(x.get("copy_style") or "") for x in hist_data[-3:] if x.get("copy_style")]
+        except Exception:
+            pass
+    cands = [a for a in copy_archetypes if a not in recent_styles] or copy_archetypes
+    c_hash = int(hashlib.md5(f"{slug}:{raw_title}".encode("utf-8")).hexdigest()[:8], 16)
+    copy_style = cands[c_hash % len(cands)]
+
+    c0_t, c0_b = seed["cards"][0]["title"], seed["cards"][0]["badge"]
+    c1_t, c1_b = seed["cards"][1]["title"], seed["cards"][1]["badge"]
+    c2_t = seed["cards"][2]["title"]
+    l0, l1, l2 = seed["layers"][0], seed["layers"][1], seed["layers"][2]
+    f_top, f_neck, lost0 = seed["funnel_top"], seed["funnel_neck"], seed["lost_tags"][0]
+    w_lbl, out_lbl = seed["winner_label"], seed["output_label"]
+    old_th, new_th1, new_tha = seed["old_thesis"], seed["new_thesis_1"], seed["new_thesis_a"]
+
+    copy_pack = {
+        "contrarian": {
+            "s01_nar": f"先别急着堆显卡，{short_kw}最反直觉的地方，是用更巧的结构直接做到{metric}。",
+            "s01_cap": [[f"别急着堆显卡", ["堆显卡"], "orange"], [f"{short_kw}破局", [short_kw[:6]], "cyan"], [f"居然做到{metric}", [metric[:6]], "lime"], ["靠的是底层结构", ["底层结构"], "lime"]],
+            "s02_nar": f"传统做法一跑{f_top}，很快撞上{f_neck}，最后卡死在{lost0}。",
+            "s02_cap": [[f"传统跑{f_top[:5]}", [f_top[:4]], "orange"], [f"撞上{f_neck[:5]}", [f_neck[:4]], "orange"], [f"卡死在{lost0}", [lost0], "orange"], ["硬堆根本解不了", ["解不了"], "orange"]],
+            "s03_nar": f"{w_lbl}换了个思路：先{l0}，紧接着{l1}，最后{l2}，直接拉出{out_lbl}。",
+            "s04_nar": f"实测对比很扎眼：{c0_t}干到{c0_b}，{c1_t}稳在{c1_b}，{c2_t}也同步降下来。",
+            "s05_nar": f"说到底，与其{old_th}，不如切到{new_th1}，{new_tha}。下次选型先记住这一条。",
+        },
+        "cold_metric": {
+            "s01_nar": f"{metric}。{short_kw}把过去不敢想的效率，塞进了一套极简机制里。",
+            "s01_cap": [[f"直接{metric}", [metric[:6]], "lime"], [f"主角是{short_kw}", [short_kw[:6]], "cyan"], ["极简机制破局", ["极简机制"], "cyan"], ["看清关键取舍", ["关键取舍"], "lime"]],
+            "s02_nar": f"为什么旧方案办不到？{f_top}把流量全挤进{f_neck}，结果就是{lost0}。",
+            "s02_cap": [["旧方案为何慢", ["为何慢"], "orange"], [f"全挤进{f_neck[:5]}", [f_neck[:4]], "orange"], [f"导致{lost0}", [lost0], "orange"], ["瓶颈越来越明显", ["瓶颈"], "orange"]],
+            "s03_nar": f"拆成三个关键动作：{l0}、{l1}、{l2}，把{out_lbl}变成默认能力。",
+            "s04_nar": f"数据说话：{c0_t}冲到{c0_b}，{c1_t}保持{c1_b}，整体效率拉开代差。",
+            "s05_nar": f"记住这条铁律：{new_th1}，{new_tha}。比盲目{old_th}划算得多。",
+        },
+        "story_pain": {
+            "s01_nar": f"你是不是也总被{f_neck}拖慢节奏？{short_kw}刚用一套新办法，把性能做到{metric}。",
+            "s01_cap": [[f"也被{f_neck[:5]}卡住", [f_neck[:4]], "orange"], [f"{short_kw}新办法", [short_kw[:6]], "cyan"], [f"拉到{metric}", [metric[:6]], "lime"], ["一招绕开老坑", ["老坑"], "lime"]],
+            "s02_nar": f"根源就在这里：{f_top}看似稳妥，规模一涨就触发{f_neck}，连带{lost0}。",
+            "s02_cap": [[f"{f_top[:6]}看似稳", [f_top[:4]], "orange"], ["规模一涨就崩", ["就崩"], "orange"], [f"触发{f_neck[:5]}", [f_neck[:4]], "orange"], [f"连带{lost0}", [lost0], "orange"]],
+            "s03_nar": f"新机制绕开了死胡同：第一步{l0}，第二步{l1}，再由{l2}收口，跑出{out_lbl}。",
+            "s04_nar": f"落地效果摆在这：{c0_t}{c0_b}，{c1_t}{c1_b}，连{c2_t}压力也轻了一大截。",
+            "s05_nar": f"别再靠{old_th}硬扛了，换成{new_th1}，{new_tha}，省下来的都是真金白银。",
+        },
+        "insider_teardown": {
+            "s01_nar": f"扒开{short_kw}的工程细节，核心只有一句话：用{l0}，换来了{metric}。",
+            "s01_cap": [[f"扒开{short_kw[:6]}", [short_kw[:6]], "cyan"], [f"核心就靠{l0[:5]}", [l0[:4]], "cyan"], [f"换来{metric}", [metric[:6]], "lime"], ["直看工程本质", ["工程本质"], "lime"]],
+            "s02_nar": f"旧管线死在结构开销上：{f_top}反复穿过{f_neck}，{lost0}自然越滚越大。",
+            "s02_cap": [["死在结构开销", ["结构开销"], "orange"], [f"反复过{f_neck[:5]}", [f_neck[:4]], "orange"], [f"{lost0}越滚越大", [lost0], "orange"], ["调参救不了", ["救不了"], "orange"]],
+            "s03_nar": f"它把链路压成三段：{l0}负责减负，{l1}精准计算，{l2}直出{out_lbl}。",
+            "s04_nar": f"看核心基准：{c0_t}{c0_b}，{c1_t}{c1_b}，{c2_t}同步拉开差距。",
+            "s05_nar": f"技术演进的真相很朴素：{new_th1}，{new_tha}。而不是继续{old_th}。",
+        },
+        "question_hook": {
+            "s01_nar": f"同样是跑大模型，为什么{short_kw}能直接{metric}？答案藏在底层设计里。",
+            "s01_cap": [[f"同样跑模型", ["跑模型"], "cyan"], [f"为何能{metric[:6]}", [metric[:6]], "lime"], [f"看{short_kw[:6]}", [short_kw[:6]], "cyan"], ["关键在底层设计", ["底层设计"], "lime"]],
+            "s02_nar": f"对比旧方案一目了然：{f_top}一上量就撞墙{f_neck}，代价就是{lost0}。",
+            "s02_cap": [["对比一目了然", ["一目了然"], "orange"], [f"{f_top[:5]}上量", [f_top[:4]], "orange"], [f"直接撞墙{f_neck[:4]}", [f_neck[:4]], "orange"], [f"代价是{lost0}", [lost0], "orange"]],
+            "s03_nar": f"破局只靠三步流水：{l0}、{l1}、{l2}，稳稳交付{out_lbl}。",
+            "s04_nar": f"结果摆在台面上：{c0_t}达到{c0_b}，{c1_t}维持{c1_b}，{c2_t}体验明显跃升。",
+            "s05_nar": f"下一次做架构决策时，问自己一句：要{old_th}，还是{new_th1}？",
+        },
+        "evolution_shift": {
+            "s01_nar": f"从{old_th}转向{new_th1}，{short_kw}这波升级，直接把指标推到{metric}。",
+            "s01_cap": [["范式正在切换", ["切换"], "cyan"], [f"告别{old_th[:5]}", [old_th[:4]], "orange"], [f"{short_kw[:6]}登场", [short_kw[:6]], "cyan"], [f"指标达{metric[:6]}", [metric[:6]], "lime"]],
+            "s02_nar": f"上一代方案受限于{f_top}，碰到{f_neck}就暴露{lost0}的短板。",
+            "s02_cap": [["受限于旧结构", ["旧结构"], "orange"], [f"卡在{f_top[:5]}", [f_top[:4]], "orange"], [f"碰到{f_neck[:5]}", [f_neck[:4]], "orange"], [f"暴露{lost0}短板", [lost0], "orange"]],
+            "s03_nar": f"新一代做法更干脆：{l0}打底，{l1}提效，最后{l2}锁定{out_lbl}。",
+            "s04_nar": f"三项数据验证拐点：{c0_t}{c0_b}，{c1_t}{c1_b}，{c2_t}门槛显著下探。",
+            "s05_nar": f"趋势已经清晰：{new_th1}，{new_tha}。留个关注，持续看懂新拐点。",
+        },
+    }[copy_style]
+
     episode = {
         "slug": slug,
         "title": raw_title,
         "voice": voice or "zh-CN-YunxiNeural",
         "rate": "+8%",
+        "copy_style": copy_style,
         "theme": "auto",
         "bg_motion": "auto",
         "caption_style": "auto",
@@ -1356,13 +1437,8 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
             "tags": seed["tags"],
             "winner_badge": "HOT",
             "winner_label": seed["winner_label"],
-            "narration": f"最近AI圈又刷屏一个硬核概念：{short_kw}。不用死堆算力，居然能做到{metric}，今天一分钟拆解它的底层原理。",
-            "captions": [
-                [f"最近AI圈刷屏{short_kw}", [short_kw], "cyan"],
-                ["不用盲目死堆算力", ["死堆算力"], "cyan"],
-                [f"直接实现{metric}", [metric[:6]], "lime"],
-                ["一分钟拆解底层原理", ["底层原理"], "lime"],
-            ],
+            "narration": copy_pack["s01_nar"],
+            "captions": copy_pack["s01_cap"],
         },
         "s02": {
             "variant": "auto",
@@ -1378,13 +1454,8 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
             "warn_badge": "⚠ 瓶颈凸显",
             "bottom_left": seed["old_bl"],
             "bottom_right": seed["old_br"],
-            "narration": f"先看旧方案卡在哪：{seed['funnel_top']}，一遇到{seed['funnel_neck']}，直接导致{seed['lost_tags'][0]}，速度和成本根本压不住。",
-            "captions": [
-                [seed["funnel_top"], [seed["funnel_top"][:4]], "orange"],
-                [f"撞上{seed['funnel_neck']}", [seed["funnel_neck"][:4]], "orange"],
-                [f"直接导致{seed['lost_tags'][0]}", [seed["lost_tags"][0]], "orange"],
-                ["速度成本根本压不住", ["压不住"], "orange"],
-            ],
+            "narration": copy_pack["s02_nar"],
+            "captions": copy_pack["s02_cap"],
         },
         "s03": {
             "variant": "auto",
@@ -1405,7 +1476,7 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
             "stat_num_to": seed["stat_num_to"],
             "stat_unit": seed["stat_unit"],
             "stat_note": seed["stat_note"],
-            "narration": f"{seed['winner_label']}的巧妙之处在于三步：{seed['layers'][0]}，再做{seed['layers'][1]}，最后{seed['layers'][2]}，直接跑出{seed['output_label']}。",
+            "narration": copy_pack["s03_nar"],
             "captions": [
                 [f"第一步：{seed['layers'][0]}", [seed["layers"][0][:4]], "cyan"],
                 [f"第二步：{seed['layers'][1]}", [seed["layers"][1][:4]], "cyan"],
@@ -1426,7 +1497,7 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
             "banner_title": seed["banner_title"],
             "banner_sub": seed["banner_sub"],
             "banner_val": seed["banner_val"],
-            "narration": f"看这三组关键指标：{seed['cards'][0]['title']}做到{seed['cards'][0]['badge']}，{seed['cards'][1]['title']}保持{seed['cards'][1]['badge']}，整体门槛被彻底打下来了。",
+            "narration": copy_pack["s04_nar"],
             "captions": [
                 [f"{seed['cards'][0]['title']}{seed['cards'][0]['badge']}", [seed["cards"][0]["badge"]], "cyan"],
                 [f"{seed['cards'][1]['title']}{seed['cards'][1]['badge']}", [seed["cards"][1]["badge"]], "lime"],
@@ -1441,7 +1512,7 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
             "new_thesis_line1": seed["new_thesis_1"],
             "new_thesis_accent": seed["new_thesis_a"],
             "cta": "关注我 · 解锁更多硬核 AI",
-            "narration": f"以后不再是{seed['old_thesis']}，而是{seed['new_thesis_1']}，{seed['new_thesis_a']}。关注我，带你拆解更多硬核AI。",
+            "narration": copy_pack["s05_nar"],
             "captions": [
                 [f"不再{seed['old_thesis'][:6]}", [seed["old_thesis"][:4]], "orange"],
                 [seed["new_thesis_a"], [seed["new_thesis_a"][:4]], "lime"],

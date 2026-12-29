@@ -744,12 +744,20 @@ RULES: dict[str, dict[str, tuple[float, list[str]]]] = {
         "waveform_burst": (1.0, ["声音", "音频", "运动", "视频", "声学", "语音", "听懂", "频谱"]),
         "orbit_nodes": (1.0, ["护栏", "生态", "多智能体", "协作", "opus", "安全刹车", "网络"]),
         "hex_pulse_grid": (1.15, ["本地", "量化", "显卡", "30b", "压缩", "参数", "芯片", "权重", "矩阵", "神经元", "端侧"]),
+        "signal_spectrum": (1.12, ["频率", "波形", "信号", "采样", "压缩", "推理", "吞吐", "延迟"]),
+        "matrix_cascade": (1.12, ["token", "代码", "序列", "上下文", "窗口", "文本", "生成", "编译"]),
+        "constellation_mesh": (1.10, ["连接", "图", "关系", "记忆", "知识", "检索", "协同", "智能体"]),
+        "pulse_rings": (1.08, ["真相", "拐点", "突破", "发布", "核心", "原理", "科普", "趋势"]),
     },
     "s02": {
         "dense_grid": (1.0, ["全员", "稠密", "矩阵", "代码", "排查", "压力", "过载", "逐行"]),
         "pipeline_jam": (1.0, ["管线", "抽帧", "串行", "转字", "延迟", "拼接", "事后", "翻ppt"]),
         "funnel_choke": (1.2, ["显存", "内存", "塞不下", "瓶颈", "带宽", "压缩", "爆显存", "容量", "塞进", "漏斗", "门槛", "卡死"]),
         "overload_meter": (1.18, ["算力", "成本", "压力", "爆炸", "平方", "功耗", "延迟", "翻倍", "空转", "翻车", "暴涨"]),
+        "memory_stack_overflow": (1.15, ["栈", "溢出", "oom", "缓存", "kv", "记忆", "长文", "爆满", "显存"]),
+        "domino_chain_fail": (1.14, ["连锁", "误差", "幻觉", "失误", "滚雪球", "崩溃", "翻车", "串行"]),
+        "queue_spiral": (1.12, ["排队", "并发", "拥堵", "阻塞", "请求", "等待", "吞吐", "高并发"]),
+        "crack_fracture": (1.12, ["脆弱", "失真", "损耗", "红线", "安全", "漏洞", "越狱", "失效"]),
     },
     "s03": {
         "router_pods": (1.0, ["路由", "专家", "唤醒", "门控", "分支", "确认", "审查", "选择"]),
@@ -983,6 +991,7 @@ def record_usage(slug: str, ep: dict[str, Any], history_path: Path = DEFAULT_HIS
         "scene_3d_stage": ep.get("scene_3d_stage"),
         "rhythm_skin": ep.get("rhythm_skin"),
         "frame_style": ep.get("frame_style"),
+        "copy_style": ep.get("copy_style"),
         "canvas_anims": ep.get("canvas_anims"),
     })
     history_path.write_text(json.dumps(history[-12:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

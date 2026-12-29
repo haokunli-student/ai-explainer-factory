@@ -1493,11 +1493,175 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       ctx.restore();
     }}
 
+    function drawAct1SignalSpectrum(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const x0 = 84, w = 912, baseY = 856;
+      const bars = 26, gap = 10, bw = (w - gap * (bars - 1)) / bars;
+      ctx.save();
+      ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},0.22)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x0 + w, baseY); ctx.stroke();
+      for (let i = 0; i < bars; i++) {{
+        const u = i / (bars - 1);
+        const bell = Math.exp(-Math.pow((u - 0.52) / 0.34, 2));
+        const mod = 0.55 + 0.45 * Math.sin(u * 14 - lt * 4.2 + i * 0.25);
+        const h = 38 + (bell * 285 + mod * 90) * (0.72 + be.k * 0.28);
+        const grad = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+        grad.addColorStop(0, i === 6 || i === 13 || i === 20 ? '#FBBF24' : CFG.sec);
+        grad.addColorStop(1, `rgba(${{CFG.pr_rgb}},0.20)`);
+        ctx.fillStyle = grad;
+        drawRoundRect(x0 + i * (bw + gap), baseY - h, bw, h, 6);
+        ctx.fill();
+      }}
+      // Smooth harmonic envelope curve
+      ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      for (let i = 0; i <= 52; i++) {{
+        const u = i / 52;
+        const env = Math.exp(-Math.pow((u - 0.52) / 0.36, 2));
+        const px = x0 + u * w;
+        const py = baseY - 65 - env * (260 + Math.sin(lt * 3.0 + u * 8) * 28);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }}
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      const tags = CFG.s1_tags || ['核心突破', '效率跃迁', '底层机制'];
+      const marks = [6, 13, 20];
+      for (let k = 0; k < 3; k++) {{
+        const mx = x0 + marks[k] * (bw + gap) + bw / 2;
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath(); ctx.arc(mx, baseY + 18, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#E2E8F0'; ctx.font = '800 20px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(tags[k] || '').slice(0, 6), mx, baseY + 30);
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct1MatrixCascade(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cols = 10, rows = 8;
+      const x0 = 104, y0 = 468, cw = 82, ch = 50, gx = 10, gy = 8;
+      ctx.save();
+      for (let c = 0; c < cols; c++) {{
+        const speed = 1.6 + ((c * 37) % 5) * 0.25;
+        const head = Math.floor(lt * speed + c * 2.1) % (rows + 3);
+        for (let r = 0; r < rows; r++) {{
+          const dist = head - r;
+          const on = dist >= 0 && dist < 3;
+          const isLead = dist === 0;
+          const x = x0 + c * (cw + gx), y = y0 + r * (ch + gy);
+          ctx.fillStyle = isLead
+            ? `rgba(${{CFG.sr_rgb}},${{(0.68 + be.k * 0.25).toFixed(2)}})`
+            : on ? `rgba(${{CFG.pr_rgb}},${{(0.34 - dist * 0.08).toFixed(2)}})` : 'rgba(15,23,42,0.45)';
+          ctx.strokeStyle = on ? CFG.pri : 'rgba(148,163,184,0.14)';
+          ctx.lineWidth = isLead ? 2.2 : 1;
+          drawRoundRect(x, y, cw, ch, 8);
+          ctx.fill(); ctx.stroke();
+        }}
+      }}
+      // Highlight 3 breakthrough pills floating cleanly across mid-band
+      const tags = CFG.s1_tags || ['核心', '突破', '机制'];
+      for (let k = 0; k < 3; k++) {{
+        const px = 228 + k * 312;
+        const py = 560 + k * 105 + Math.sin(t * 2.6 + k) * 6;
+        ctx.fillStyle = 'rgba(4,8,16,0.90)';
+        ctx.strokeStyle = k === 1 ? '#FBBF24' : CFG.sec;
+        ctx.lineWidth = 2.5;
+        drawRoundRect(px - 108, py - 24, 216, 48, 24);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F8FAFC'; ctx.font = '800 22px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(tags[k] || '').slice(0, 8), px, py + 1, 192);
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct1Constellation(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 675;
+      const pts = [];
+      for (let i = 0; i < 14; i++) {{
+        const ang = (i / 14) * Math.PI * 2 + Math.sin(lt * 0.4 + i) * 0.08;
+        const rad = i % 2 === 0 ? 255 : 152;
+        const px = cx + Math.cos(ang) * rad * 1.32;
+        const py = cy + Math.sin(ang) * rad * 0.82;
+        pts.push([px, py]);
+      }}
+      ctx.save();
+      for (let i = 0; i < pts.length; i++) {{
+        for (let j = i + 1; j < pts.length; j++) {{
+          const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+          if (d < 220) {{
+            ctx.strokeStyle = (i + j) % 3 === 0 ? CFG.sec : CFG.pri;
+            ctx.globalAlpha = (1 - d / 220) * (0.42 + be.k * 0.25);
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke();
+          }}
+        }}
+      }}
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < pts.length; i++) {{
+        const [px, py] = pts[i];
+        ctx.fillStyle = i % 4 === 0 ? '#FBBF24' : (i % 2 === 0 ? CFG.sec : CFG.pri);
+        ctx.beginPath(); ctx.arc(px, py, i % 4 === 0 ? 9 + be.k * 3 : 6, 0, Math.PI * 2); ctx.fill();
+      }}
+      // Clean center emblem
+      ctx.fillStyle = 'rgba(6,10,20,0.92)';
+      ctx.strokeStyle = CFG.pri; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '900 24px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(CFG.s1_ghost || 'AI', cx, cy + 1, 108);
+      ctx.restore();
+    }}
+
+    function drawAct1PulseRings(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 675;
+      ctx.save();
+      for (let k = 0; k < 4; k++) {{
+        const phase = (lt * 0.38 + k * 0.25) % 1.0;
+        const r = 72 + phase * 210;
+        ctx.strokeStyle = k % 2 === 0 ? CFG.pri : CFG.sec;
+        ctx.globalAlpha = (1 - phase) * (0.58 + be.k * 0.22);
+        ctx.lineWidth = 3 - phase * 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      }}
+      // Outer rotating dashed azimuth ticks
+      ctx.globalAlpha = 0.42;
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+      ctx.setLineDash([8, 16]);
+      ctx.beginPath(); ctx.arc(cx, cy, 224, lt * 0.35, lt * 0.35 + Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(6,10,20,0.92)';
+      ctx.strokeStyle = CFG.sec; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 70 + be.k * 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '900 28px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(CFG.s1_ghost || 'KEY', cx, cy + 1, 120);
+      ctx.restore();
+    }}
+
     function drawAct1(t) {{
       const v = (CFG.variants && CFG.variants.s01) || 'waveform_burst';
       if (v === 'radar') return drawAct1Radar(t);
       if (v === 'orbit_nodes') return drawAct1OrbitNodes(t);
       if (v === 'hex_pulse_grid') return drawAct1HexGrid(t);
+      if (v === 'signal_spectrum') return drawAct1SignalSpectrum(t);
+      if (v === 'matrix_cascade') return drawAct1MatrixCascade(t);
+      if (v === 'constellation_mesh') return drawAct1Constellation(t);
+      if (v === 'pulse_rings') return drawAct1PulseRings(t);
       return drawAct1Waveform(t);
     }}
 
@@ -1726,11 +1890,167 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       ctx.restore();
     }}
 
+    function drawAct2MemoryStack(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const sx = 320, sw = 440, botY = 1040, topLimit = 630;
+      const labels = CFG.s2_labels || ['缓存', '显存', '溢出', '等待'];
+      ctx.save();
+      // Container walls
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(sx, 500); ctx.lineTo(sx, botY); ctx.lineTo(sx + sw, botY); ctx.lineTo(sx + sw, 500); ctx.stroke();
+      // Dashed crimson overflow line
+      ctx.strokeStyle = CFG.dng; ctx.lineWidth = 3.5; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(110, topLimit); ctx.lineTo(970, topLimit); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FFE4E6'; ctx.font = '900 22px NotoSansSC';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`⚠ ${{(CFG.s2_neck || 'OVERFLOW').slice(0, 8)}}`, 968, topLimit - 10);
+
+      // Filling stacked blocks past threshold
+      const totalBlocks = 8;
+      const vis = Math.min(totalBlocks, Math.floor(easeOut(Math.min(1, lt / 3.8)) * totalBlocks) + 1);
+      for (let i = 0; i < vis; i++) {{
+        const bh = 52, gap = 8;
+        const by = botY - 12 - (i + 1) * (bh + gap);
+        const over = by < topLimit;
+        const wobble = over ? Math.sin(t * 9.0 + i) * (5 + be.k * 4) : 0;
+        ctx.fillStyle = over ? `rgba(${{CFG.dr_rgb}},0.92)` : (i % 2 === 0 ? 'rgba(234,88,12,0.78)' : `rgba(${{CFG.pr_rgb}},0.42)`);
+        ctx.strokeStyle = over ? '#FDA4AF' : 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        drawRoundRect(sx + 18 + wobble, by, sw - 36, bh, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF'; ctx.font = '800 20px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i % labels.length], sx + sw / 2 + wobble, by + bh / 2 + 1, sw - 60);
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct2DominoFail(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const labels = CFG.s2_labels || ['误差', '雪球', '阻塞', '崩坏'];
+      const count = 6, baseY = 900, startX = 158, stepX = 148;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(64, baseY); ctx.lineTo(1016, baseY); ctx.stroke();
+      for (let i = 0; i < count; i++) {{
+        const triggerT = 0.45 + i * 0.48;
+        const p = easeOut(clamp01((lt - triggerT) / 0.55));
+        const angle = p * 0.92;
+        const px = startX + i * stepX;
+        ctx.save();
+        ctx.translate(px, baseY);
+        ctx.rotate(angle);
+        ctx.fillStyle = p > 0.25 ? `rgba(${{CFG.dr_rgb}},0.88)` : 'rgba(51,65,85,0.85)';
+        ctx.strokeStyle = p > 0.25 ? '#FDA4AF' : '#94A3B8';
+        ctx.lineWidth = 2.5;
+        drawRoundRect(-22, -260, 44, 260, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFF'; ctx.font = '800 18px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`0${{i + 1}}`, 0, -220);
+        ctx.restore();
+
+        ctx.fillStyle = p > 0.4 ? '#FFE4E6' : '#CBD5E1';
+        ctx.font = '800 20px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(labels[i % labels.length], px, baseY + 18, 120);
+      }}
+      ctx.fillStyle = '#FFE4E6'; ctx.font = '900 26px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(`⚠ ${{(CFG.s2_neck || '连锁失效').slice(0, 10)}}`, 540, 520, 720);
+      ctx.restore();
+    }}
+
+    function drawAct2QueueSpiral(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 765;
+      const labels = CFG.s2_labels || ['排队', '等待'];
+      ctx.save();
+      for (let r = 1; r <= 3; r++) {{
+        ctx.strokeStyle = `rgba(${{CFG.dr_rgb}},${{(0.16 + r * 0.12).toFixed(2)}})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 86, 0, Math.PI * 2); ctx.stroke();
+      }}
+      for (let i = 0; i < 14; i++) {{
+        const u = ((lt * 0.35 + i * 0.13) % 1.0);
+        const rad = 112 + (i % 3) * 74;
+        const ang = u * Math.PI * 2 + i * 0.72;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(${{CFG.dr_rgb}},0.88)` : 'rgba(234,88,12,0.82)';
+        drawRoundRect(px - 36, py - 16, 72, 32, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFF'; ctx.font = '800 16px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i % labels.length], px, py + 1, 64);
+      }}
+      // Choked center hub
+      ctx.fillStyle = 'rgba(28,8,14,0.95)';
+      ctx.strokeStyle = CFG.dng; ctx.lineWidth = 4 + be.k * 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 74, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFE4E6'; ctx.font = '900 22px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((CFG.s2_neck || '拥堵').slice(0, 6), cx, cy + 1, 128);
+      ctx.restore();
+    }}
+
+    function drawAct2CrackFracture(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 760;
+      const grow = easeOut(Math.min(1, lt / 3.0));
+      ctx.save();
+      ctx.fillStyle = 'rgba(18,12,18,0.82)';
+      ctx.strokeStyle = `rgba(${{CFG.dr_rgb}},${{(0.48 + be.k * 0.25).toFixed(2)}})`;
+      ctx.lineWidth = 3;
+      drawRoundRect(110, 520, 860, 480, 20);
+      ctx.fill(); ctx.stroke();
+
+      // Radiating stress fracture branches
+      const branches = [
+        [[0,0],[-90,-65],[-210,-120],[-340,-180]],
+        [[0,0],[110,-52],[240,-118],[380,-165]],
+        [[0,0],[-120,40],[-260,96],[-370,175]],
+        [[0,0],[95,70],[215,120],[360,185]],
+        [[0,0],[-18,-120],[22,-210]],
+        [[0,0],[16,115],[-24,205]],
+      ];
+      ctx.strokeStyle = CFG.dng; ctx.lineWidth = 4 + be.k * 2;
+      ctx.shadowColor = CFG.dng; ctx.shadowBlur = 16;
+      for (const br of branches) {{
+        ctx.beginPath();
+        const segs = Math.max(1, Math.floor((br.length - 1) * grow));
+        ctx.moveTo(cx + br[0][0], cy + br[0][1]);
+        for (let i = 1; i <= segs; i++) {{
+          ctx.lineTo(cx + br[i][0], cy + br[i][1]);
+        }}
+        ctx.stroke();
+      }}
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = `rgba(${{CFG.dr_rgb}},0.92)`;
+      ctx.beginPath(); ctx.arc(cx, cy, 18 + be.k * 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFE4E6'; ctx.font = '900 26px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(`⚠ ${{(CFG.s2_neck || '结构过载').slice(0, 10)}}`, cx, 938, 720);
+      ctx.restore();
+    }}
+
     function drawAct2(t) {{
       const v = (CFG.variants && CFG.variants.s02) || 'dense_grid';
       if (v === 'funnel_choke') return drawAct2FunnelChoke(t);
       if (v === 'overload_meter') return drawAct2OverloadMeter(t);
       if (v === 'pipeline_jam') return drawAct2PipelineJam(t);
+      if (v === 'memory_stack_overflow') return drawAct2MemoryStack(t);
+      if (v === 'domino_chain_fail') return drawAct2DominoFail(t);
+      if (v === 'queue_spiral') return drawAct2QueueSpiral(t);
+      if (v === 'crack_fracture') return drawAct2CrackFracture(t);
       return drawAct2DenseGrid(t);
     }}
 
