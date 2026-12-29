@@ -2060,7 +2060,7 @@ def main() -> None:
         tmp_cov = out_dir / "_tmp_cov"
         if tmp_cov.exists():
             shutil.rmtree(tmp_cov)
-        subprocess.run(_hf_cmd("snapshot", "--at", "0", "--out", str(tmp_cov)], cwd=str(cover_dir), check=True)
+        subprocess.run(_hf_cmd("snapshot", "--at", "0", "--out", str(tmp_cov)), cwd=str(cover_dir), check=True)
         dst_cov = out_dir / f"{slug}_cover_3x4.png"
         shutil.copy2(tmp_cov / "frame-00-at-0s.png", dst_cov)
         shutil.rmtree(tmp_cov, ignore_errors=True)
@@ -2069,7 +2069,7 @@ def main() -> None:
     if args.render:
         dst_mp4 = out_dir / f"{slug}.mp4"
         print(f"[RENDER] Rendering {dst_mp4} ...")
-        subprocess.run(_hf_cmd("render", "--output", str(dst_mp4)], cwd=str(build_dir), check=True)
+        subprocess.run(_hf_cmd("render", "--output", str(dst_mp4)), cwd=str(build_dir), check=True)
         bgm_path = resolve_bgm_path(args.bgm)
         if abs(args.speed - 1.0) > 1e-3 or bgm_path is not None:
             post_process_video(dst_mp4, speed=args.speed, bgm_path=bgm_path, bgm_volume=args.bgm_volume)
