@@ -1,0 +1,127 @@
+{
+  "slug": "gpt63_astra_native",
+  "title": "GPT-6.3 Astra 原生感知运动与声音",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "caption_style": "kinetic_slide",
+  "s01": {
+    "variant": "waveform_burst",
+    "badge": "2026.12 · 前沿AI科普",
+    "title_line1": "AI终于能直接",
+    "title_line2_prefix": "看见运动、",
+    "title_line2_accent": "听懂声音？",
+    "tags": ["Opus 5.6 · 8.8", "MoE 爆发 · 9.6", "Agent 蜂群 · 8.7", "本地 30B · 8.3"],
+    "winner_badge": "NEW",
+    "winner_label": "GPT-6.3 Astra",
+    "narration": "十二月AI圈迎来关键拐点：GPT-6.3 Astra上线，AI终于能直接看见运动、听懂声音了。",
+    "captions": [
+      ["12月AI圈迎来关键拐点", ["关键拐点"], "cyan"],
+      ["GPT-6.3 Astra 正式上线", ["GPT-6.3 Astra"], "cyan"],
+      ["AI终于能直接看见运动", ["看见运动"], "lime"],
+      ["还能原生听懂声音了？", ["听懂声音"], "lime"]
+    ]
+  },
+  "s02": {
+    "variant": "pipeline_jam",
+    "badge": "旧架构 · 拼接多模态",
+    "title_prefix": "看视频竟像",
+    "title_accent": "翻 PPT？",
+    "input_tag": "VIDEO",
+    "input_text": "“他刚才笑着挥了挥手”",
+    "pipeline_steps": ["画面抽帧", "静态编码", "语音转字", "文本拼接"],
+    "lost_tags": ["微动作丢失", "语气丢失"],
+    "meter_label": "信息损耗",
+    "warn_badge": "⚠ 延迟极高",
+    "bottom_left": "逐帧抽图 · 语音转字",
+    "bottom_right": "微动作与语气全丢",
+    "narration": "以前的AI看视频就像翻PPT。它先把画面切成静态截图，再把声音转成干巴巴的文字，微动作和语气全丢了，延迟还极高。",
+    "captions": [
+      ["以前AI看视频像翻PPT", ["翻PPT"], "orange"],
+      ["先把画面切成静态截图", ["静态截图"], "orange"],
+      ["声音转成干巴巴的文字", ["干巴巴"], "orange"],
+      ["微动作与语气全丢延迟高", ["延迟高"], "orange"]
+    ]
+  },
+  "s03": {
+    "variant": "dual_stream_fusion",
+    "badge": "新核心 · 原生多模态",
+    "title_prefix": "干掉中间商：",
+    "title_accent": "音画直连",
+    "streams": ["视觉运动流", "原始声学流"],
+    "output_label": "毫秒级同步响应",
+    "input_text": "连续视频 + 原始音频",
+    "core_label": "统一核心",
+    "core_sub": "NATIVE · SYNC",
+    "pods": ["旧转写层", "运动感知", "帧抽样器", "文本桥接", "OCR插件", "重排管线", "声学理解", "后处理栈"],
+    "active_indices": [1, 6],
+    "stat_label": "链路处理延迟",
+    "stat_from": "1800ms",
+    "stat_num_from": 1800,
+    "stat_num_to": 180,
+    "stat_unit": "ms",
+    "stat_note": "· 毫秒级直出",
+    "narration": "而原生多模态彻底干掉了中间商。画面运动流和声音频谱直接进入统一核心，同步对齐理解，毫秒级直接输出。",
+    "captions": [
+      ["原生多模态干掉中间商", ["干掉中间商"], "cyan"],
+      ["运动流和声谱直进核心", ["直进核心"], "cyan"],
+      ["音画同步对齐理解", ["同步对齐"], "lime"],
+      ["毫秒级直接输出答案", ["毫秒级"], "lime"]
+    ]
+  },
+  "s04": {
+    "variant": "split_metrics",
+    "badge": "2026.12 架构代际对比",
+    "title_prefix": "三项能力",
+    "title_accent": "全面跃迁",
+    "cards": [
+      {"title": "视觉运动理解", "badge": "连续感知", "old_label": "旧抽帧", "old_val": "抽帧丢动作", "new_label": "原生流", "new_val": "全程连贯", "old_scale": 0.90, "new_scale": 0.28},
+      {"title": "声音情绪识别", "badge": "直读声谱", "old_label": "旧转字", "old_val": "转字失语气", "new_label": "原生音", "new_val": "懂语气节奏", "old_scale": 0.82, "new_scale": 0.30},
+      {"title": "端到端延迟", "badge": "直降 10x", "old_label": "旧管线", "old_val": "1.8s+ 卡顿", "new_label": "新核心", "new_val": "~0.18s 直出", "old_scale": 0.95, "new_scale": 0.14}
+    ],
+    "banner_title": "十二月旗舰核心底牌",
+    "banner_sub": "从「外挂拼接」跨入「原生感知」",
+    "banner_val": "音画同步",
+    "narration": "对比一目了然：画面从逐帧抽图升级为连续运动感知，声音从文字转写进化成原生声学理解，交互延迟直接压到毫秒级，这就是十二月旗舰的真正底牌。",
+    "captions": [
+      ["对比一眼就看清", ["一眼就看清"], "cyan"],
+      ["画面升级为连续运动感知", ["连续运动"], "cyan"],
+      ["声音进化成原生声学理解", ["原生声学"], "lime"],
+      ["交互延迟压进毫秒级", ["毫秒级"], "lime"],
+      ["这就是12月旗舰底牌", ["旗舰底牌"], "lime"]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "靠外挂拼凑感官",
+    "new_thesis_line1": "真正同步",
+    "new_thesis_accent": "看见与听见世界",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "AI不再靠外挂拼凑感官，而是真正同步看见与听见世界。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      ["不再靠外挂拼凑感官", ["拼凑感官"], "orange"],
+      ["而是同步看见与听见世界", ["看见与听见"], "lime"],
+      ["关注我", ["关注我"], "cyan"],
+      ["带你拆解更多硬核AI", ["硬核AI"], "lime"]
+    ]
+  },
+  "cover_9x16": {
+    "badge": "2026.12 · 硬核AI科普",
+    "line1_accent": "AI终于",
+    "line1_rest": "学会",
+    "line2_prefix": "直接",
+    "line2_accent": "“看见运动”？",
+    "sub_prefix": "揭秘 ",
+    "sub_accent": "GPT-6.3 Astra",
+    "sub_suffix": "：原生音画感知革命",
+    "left_title": "传统拼接 · 抽帧转字",
+    "left_pill": "丢动作 · 高延迟",
+    "right_title": "原生核心 · 音画同步",
+    "right_core": "统一核心",
+    "right_pill": "连续感知 · 毫秒直出",
+    "chips": [
+      ["GPT-6.3", "Astra"],
+      ["连续运动", "感知"],
+      ["原生声学", "理解"]
+    ]
+  }
+}

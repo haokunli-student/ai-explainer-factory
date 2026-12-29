@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 科普短视频 · 一键工坊</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #141e33;
+      --border: #23324e;
+      --text: #eef4ff;
+      --muted: #8ea2c7;
+      --cyan: #00e5ff;
+      --lime: #a3ff12;
+      --ok: #10b981;
+      --danger: #ff5a36;
+      --r: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(900px 480px at 85% -10%, #102546 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 64px;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.live { color: var(--cyan); border-color: rgba(0,229,255,0.4); background: rgba(0,229,255,0.09); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-cta {
+      background: linear-gradient(135deg, #00d4ff 0%, #0077ff 100%);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 140, 255, 0.28);
+    }
+    .btn-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-dl {
+      background: rgba(163, 255, 18, 0.14);
+      border-color: rgba(163, 255, 18, 0.45);
+      color: var(--lime);
+      font-weight: 600;
+      justify-content: center;
+      width: 100%;
+    }
+    .card {
+      background: rgba(14, 21, 37, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .mode-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .seg button.active { background: var(--surface-2); color: #fff; }
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .topic-grid, .result-grid { grid-template-columns: 1fr !important; } }
+    .topic-chip {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0a101e;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .topic-chip:hover { border-color: #3a527d; }
+    .topic-chip.selected {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+      box-shadow: 0 0 0 1px rgba(0,229,255,0.22);
+    }
+    .topic-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .topic-title { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+    .topic-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+    .score { font-size: 11px; font-weight: 700; color: var(--lime); }
+    .badge-new { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(16,185,129,0.2); color: #34d399; }
+    .badge-done { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #1d2a44; color: var(--muted); }
+    input, select {
+      width: 100%;
+      background: #0a101d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--cyan); }
+    .cta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+    .step {
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 11.5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0a101d;
+      color: var(--muted);
+    }
+    .step.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.09); font-weight: 600; }
+    .step.done { border-color: rgba(16,185,129,0.5); color: #34d399; background: rgba(16,185,129,0.09); }
+    .step.error { border-color: var(--danger); color: #ffd1c4; background: rgba(255,90,54,0.12); }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 14px;
+    }
+    .media-box img, .media-box video {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #05080f;
+      display: block;
+    }
+    .dl-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .style-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #0a101d;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .title-row .hook { font-size: 11px; color: var(--cyan); margin-right: 6px; font-weight: 600; }
+    details summary { cursor: pointer; font-size: 12px; color: var(--muted); user-select: none; }
+    pre.log {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #05080f;
+      color: #a9bee3;
+      font-size: 11.5px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .drawer {
+      display: none;
+      margin-bottom: 18px;
+    }
+    .drawer.open { display: block; }
+    .hist-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .hist-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0a101d;
+      cursor: pointer;
+    }
+    .hist-item:hover { border-color: var(--cyan); }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 18px;
+      border-radius: 99px;
+      background: #14223b;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-size: 13px;
+      display: none;
+      z-index: 99;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <h1>🎬 AI 科普短视频 · 一键工坊</h1>
+        <span class="pill live" id="rotPill">防同质化轮换已启用</span>
+        <span class="pill" id="hfSuitePill">HyperFrames 四件套: 检测中</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn" id="histToggle" onclick="toggleHistory()">历史成片 (0)</button>
+      </div>
+    </header>
+
+    <!-- Collapsible History Drawer -->
+    <div class="card drawer" id="historyDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13.5px;">已生成的成片与封面（点击直接预览与下载）</strong>
+        <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="toggleHistory()">收起</button>
+      </div>
+      <div class="hist-list" id="historyList"></div>
+    </div>
+
+    <!-- Main One-Click Panel -->
+    <div class="card">
+      <div class="mode-row">
+        <div class="seg">
+          <button id="modeHorizon" class="active" onclick="setMode('horizon')">Horizon 自动热点选题</button>
+          <button id="modeInfoGap" onclick="setMode('infogap')">🔥 Awesome 信息差选题</button>
+          <button id="modeFindSkills" onclick="setMode('findskills')">🧩 Find-Skills 技能选题</button>
+          <button id="modeHfSuite" onclick="setMode('hfsuite')">🎞️ HyperFrames 四件套</button>
+          <button id="modeCustom" onclick="setMode('custom')">自定义主题</button>
+        </div>
+        <button class="btn" id="refreshBtn" style="padding:6px 12px;font-size:12px;" onclick="loadTopics(true)">↻ 刷新热点</button>
+      </div>
+
+      <!-- Find-Skills Dedicated Workflow Bar -->
+      <div id="skillWorkflowBar" class="hidden" style="margin-bottom:12px;display:grid;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="skillWfPills">
+          <span style="font-size:12px;color:var(--muted);">Workflow：</span>
+          <button class="btn" data-wf="auto" onclick="pickSkillWf('auto')" style="padding:5px 10px;font-size:12px;">✨ 自适应 (推荐)</button>
+          <button class="btn" data-wf="skill_teardown" onclick="pickSkillWf('skill_teardown')" style="padding:5px 10px;font-size:12px;">硬核拆解流</button>
+          <button class="btn" data-wf="skill_install_demo" onclick="pickSkillWf('skill_install_demo')" style="padding:5px 10px;font-size:12px;">实操上手流</button>
+          <button class="btn" data-wf="skill_vs_battle" onclick="pickSkillWf('skill_vs_battle')" style="padding:5px 10px;font-size:12px;">横评对比流</button>
+          <button class="btn" data-wf="skill_combo_stack" onclick="pickSkillWf('skill_combo_stack')" style="padding:5px 10px;font-size:12px;">全家桶组合流</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="skillQueryInput" placeholder="搜索 skills.sh / GitHub 技能，如 react / video / design" onkeydown="if(event.key==='Enter') loadTopics(true)" />
+          <button class="btn" style="padding:6px 14px;font-size:12px;white-space:nowrap;" onclick="loadTopics(true)">搜索</button>
+        </div>
+      </div>
+
+      <!-- Horizon Topic Chips -->
+      <div id="horizonPane">
+        <div class="topic-grid" id="topicGrid">
+          <div style="font-size:13px;color:var(--muted);">正在扫描 Horizon 热点选题...</div>
+        </div>
+      </div>
+
+      <!-- Custom Topic Inputs -->
+      <div id="customPane" class="hidden" style="margin-bottom:14px;">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+          <input id="customTopic" placeholder="输入科普主题，例如：FlashAttention 为什么让大模型训练快 4 倍？" />
+          <input id="customMetric" placeholder="关键数据（可选，如 提速 4 倍）" />
+        </div>
+      </div>
+
+      <!-- Standalone HyperFrames 4-Piece Suite Source Bar (Zero manual input, 100% adaptive) -->
+      <div id="hfSuitePane" class="hidden" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="hfSrcPills">
+            <span style="font-size:12px;color:var(--muted);">选题池：</span>
+            <button class="btn" data-src="all" onclick="pickHfSource('all')" style="padding:5px 10px;font-size:12px;">全部热榜</button>
+            <button class="btn" data-src="horizon" onclick="pickHfSource('horizon')" style="padding:5px 10px;font-size:12px;">Horizon</button>
+            <button class="btn" data-src="infogap" onclick="pickHfSource('infogap')" style="padding:5px 10px;font-size:12px;">信息差</button>
+            <button class="btn" data-src="findskills" onclick="pickHfSource('findskills')" style="padding:5px 10px;font-size:12px;">Find-Skills</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="pill" id="hfRefPill" style="font-size:11.5px;">参考片: 自动 4 幕节拍</span>
+            <label class="btn" style="padding:5px 10px;font-size:12px;cursor:pointer;margin:0;">
+              📹 上传参考 MP4
+              <input type="file" id="hfRefFile" accept="video/mp4,video/quicktime,video/webm" style="display:none;" onchange="uploadHfRef(this)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;color:var(--muted);">配音</span>
+            <select id="voiceSel" style="width:168px;padding:7px 9px;font-size:12px;"></select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;color:var(--muted);">倍速</span>
+            <select id="speedSel" style="width:82px;padding:7px 8px;font-size:12px;">
+              <option value="1.1" selected>1.1x</option>
+              <option value="1.0">1.0x</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill" id="bgmPill" style="font-size:11.5px;">BGM: 未上传 (30%)</span>
+            <label class="btn" style="padding:6px 10px;font-size:12px;cursor:pointer;margin:0;">
+              ♫ 上传 BGM
+              <input type="file" id="bgmFile" accept="audio/*" style="display:none;" onchange="uploadBgm(this)" />
+            </label>
+          </div>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--cyan);cursor:pointer;">
+            <input type="checkbox" id="prefer3dChk" checked style="width:auto;" />
+            🧊 3D 场景辅助 (Sculta)
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill" id="heroPill" style="font-size:11.5px;">主角: 无 (纯 2D 动效)</span>
+            <label class="btn" style="padding:6px 10px;font-size:12px;cursor:pointer;margin:0;">
+              📦 上传 Tripo .glb
+              <input type="file" id="heroFile" accept=".glb" style="display:none;" onchange="uploadHero(this)" />
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-cta" id="goBtn" onclick="startOneClick()">✨ 一键生成视频 · 封面 · 标题</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:10px;">
+        自动完成：Horizon 评分选题 → 五幕科普脚本 → 爆款冲击波/故障风/扫光防重 → 1.1x 加速 + 30% BGM 混音（如上传 We Never 若如初见.mp3 自动混入）→ 3:4 封面 → 爆款标题。
+      </div>
+    </div>
+
+    <!-- Live Progress Card -->
+    <div class="card hidden" id="progressCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="stageLabel" style="font-size:14px;">准备中...</strong>
+        <span class="pill" id="jobBadge">运行中</span>
+      </div>
+      <div class="steps">
+        <div class="step" data-s="horizon">1. Horizon 选题</div>
+        <div class="step" data-s="script">2. 生成脚本</div>
+        <div class="step" data-s="select">3. 防重选型</div>
+        <div class="step" data-s="render">4. 渲染成片封面</div>
+        <div class="step" data-s="titles">5. 爆款标题</div>
+      </div>
+      <details>
+        <summary>查看构建日志</summary>
+        <pre class="log" id="logBox">等待输出...</pre>
+      </details>
+    </div>
+
+    <!-- Result & Download Card -->
+    <div class="card hidden" id="resultCard">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 id="resTitle" style="margin:0;font-size:18px;"></h2>
+          <div class="style-pills" id="resStyles"></div>
+        </div>
+        <span class="pill live" id="resSlug"></span>
+      </div>
+
+      <div class="result-grid">
+        <div class="media-box">
+          <img id="resCover" src="" alt="3:4 封面预览" />
+          <div class="dl-stack">
+            <a class="btn btn-dl" id="dlCover" href="#" download>⬇ 直接下载 3:4 封面 (PNG)</a>
+            <button class="btn" style="justify-content:center;width:100%;" id="restyleBtn" onclick="restyleCover()">🎨 一键换封面风格（不重做视频）</button>
+          </div>
+        </div>
+        <div>
+          <div class="media-box">
+            <video id="resVideo" controls playsinline></video>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-dl" id="dlVideo" href="#" download style="flex:1;">⬇ 直接下载成片 (MP4)</a>
+            <button class="btn" id="postBtn" onclick="applyPostProcess()" style="white-space:nowrap;">⚡ 应用 1.1x + 30% BGM</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;">🔥 爆款视频号短标题（≤22字 · 点击即复制）</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="copyChannelsDesc()">📋 复制视频号完整发布文案</button>
+            <button class="btn" style="padding:5px 10px;font-size:12px;" id="copyTagsBtn" onclick="copyTags()">复制标签</button>
+          </div>
+        </div>
+        <div id="opsBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+        <div id="resTitles"></div>
+        <div style="font-size:12px;color:var(--cyan);margin-top:8px;" id="resTags"></div>
+        <details id="opsDetails" style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);">查看门禁 / SEO / 节拍建议 &amp; Easel 6大黄金钩子</summary>
+          <div id="opsReport" style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;"></div>
+          <div id="opsHooks" style="margin-top:10px;display:grid;gap:8px;"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const STAGES = ['horizon', 'script', 'select', 'render', 'titles'];
+    let MODE = 'horizon';
+    let TOPICS = [];
+    let SELECTED_TOPIC_ID = null;
+    let SELECTED_SKILL_WF = 'auto';
+    let FINDSKILLS_PAGE = 0;
+    let SELECTED_HF_SRC = 'all';
+    let ACTIVE_HF_REF = '';
+    let ACTIVE_SLUG = null;
+    let CURRENT_HASHTAGS = '';
+    let CURRENT_TITLES = [];
+    let CURRENT_DESC = '';
+    let CURRENT_HOOKS = [];
+    let POLL_TIMER = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(txt) {
+      const value = String(txt || '');
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('已复制到剪贴板');
+        } catch (e) {
+          toast('复制失败，请手动选中复制');
+        }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(() => toast('已复制到剪贴板')).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function copyTitle(idx) {
+      if (CURRENT_TITLES[idx]) copyText(CURRENT_TITLES[idx]);
+    }
+
+    function copyTags() {
+      copyText(CURRENT_HASHTAGS);
+    }
+
+    function copyChannelsDesc() {
+      copyText(CURRENT_DESC);
+    }
+
+    function copyHook(idx) {
+      if (CURRENT_HOOKS[idx]) copyText(CURRENT_HOOKS[idx]);
+    }
+
+    function pickSkillWf(wfId) {
+      SELECTED_SKILL_WF = wfId;
+      document.querySelectorAll('#skillWfPills button[data-wf]').forEach(btn => {
+        const active = btn.getAttribute('data-wf') === wfId;
+        btn.style.borderColor = active ? 'var(--cyan)' : '';
+        btn.style.color = active ? 'var(--cyan)' : '';
+      });
+    }
+
+    function pickHfSource(src) {
+      SELECTED_HF_SRC = src;
+      document.querySelectorAll('#hfSrcPills button[data-src]').forEach(btn => {
+        const active = btn.getAttribute('data-src') === src;
+        btn.style.borderColor = active ? 'var(--cyan)' : '';
+        btn.style.color = active ? 'var(--cyan)' : '';
+      });
+      SELECTED_TOPIC_ID = null;
+      loadTopics(false);
+    }
+
+    function setMode(m) {
+      MODE = m;
+      document.getElementById('modeHorizon').classList.toggle('active', m === 'horizon');
+      document.getElementById('modeInfoGap').classList.toggle('active', m === 'infogap');
+      document.getElementById('modeFindSkills').classList.toggle('active', m === 'findskills');
+      document.getElementById('modeHfSuite').classList.toggle('active', m === 'hfsuite');
+      document.getElementById('modeCustom').classList.toggle('active', m === 'custom');
+      const isTopicMode = (m === 'horizon' || m === 'infogap' || m === 'findskills' || m === 'hfsuite');
+      document.getElementById('horizonPane').classList.toggle('hidden', !isTopicMode);
+      document.getElementById('skillWorkflowBar').classList.toggle('hidden', m !== 'findskills');
+      document.getElementById('hfSuitePane').classList.toggle('hidden', m !== 'hfsuite');
+      document.getElementById('customPane').classList.toggle('hidden', m !== 'custom');
+      document.getElementById('refreshBtn').classList.toggle('hidden', !isTopicMode);
+      const goBtn = document.getElementById('goBtn');
+      if (goBtn) goBtn.textContent = m === 'hfsuite' ? '🎞️ 一键生成 HyperFrames 四件套成片' : '✨ 一键生成视频 · 封面 · 标题';
+      if (m === 'findskills') {
+        FINDSKILLS_PAGE = 0;
+        pickSkillWf(SELECTED_SKILL_WF);
+      }
+      if (m === 'hfsuite') {
+        pickHfSource(SELECTED_HF_SRC);
+        return;
+      }
+      if (isTopicMode) {
+        SELECTED_TOPIC_ID = null;
+        loadTopics(false);
+      }
+    }
+
+    function toggleHistory() {
+      document.getElementById('historyDrawer').classList.toggle('open');
+    }
+
+    async function loadHfSuiteStatus() {
+      try {
+        const wf = await (await fetch('/api/hf-suite/workflows')).json();
+        const st = wf.status || {};
+        const pill = document.getElementById('hfSuitePill');
+        pill.textContent = `HyperFrames 四件套: ${st.ready_count || 0}/${st.total || 4}${st.find_skills_installed ? ' · FindSkills ✓' : ''}`;
+        pill.classList.toggle('live', st.ready_count === st.total);
+        const sel = document.getElementById('hfStyleSel');
+        if (sel && Array.isArray(wf.styles)) {
+          sel.innerHTML = wf.styles.map(s => `<option value="${s.id}">${s.name} · ${s.desc.slice(0, 14)}</option>`).join('');
+        }
+        const refs = wf.ref_videos || [];
+        if (refs.length > 0 && !ACTIVE_HF_REF) {
+          ACTIVE_HF_REF = refs[0].name;
+          const rp = document.getElementById('hfRefPill');
+          if (rp) { rp.textContent = `参考视频: ${ACTIVE_HF_REF}`; rp.classList.add('live'); }
+        }
+      } catch (e) {}
+    }
+
+    async function previewHfCatalog() {
+      const q = (document.getElementById('hfRegQuery')?.value || 'kinetic').trim();
+      const box = document.getElementById('hfCatPreview');
+      box.textContent = '检索本地 452 组件库...';
+      try {
+        const res = await (await fetch('/api/hf-suite/catalog?q=' + encodeURIComponent(q))).json();
+        const names = (res.results || []).map(x => `${x.name} (${x.type})`).join(' · ');
+        box.textContent = names ? `命中组件：${names}` : (res.error || '未命中，可换个英文词');
+      } catch (e) {
+        box.textContent = '检索失败';
+      }
+    }
+
+    async function uploadHfRef(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      toast('正在上传参考视频...');
+      const res = await fetch('/api/hf-suite/upload-ref', {
+        method: 'POST',
+        headers: { 'X-Filename': encodeURIComponent(file.name) },
+        body: await file.arrayBuffer(),
+      });
+      const data = await res.json();
+      if (!res.ok) { toast(data.error || '上传失败'); return; }
+      ACTIVE_HF_REF = data.name;
+      const rp = document.getElementById('hfRefPill');
+      rp.textContent = `参考视频: ${ACTIVE_HF_REF}`;
+      rp.classList.add('live');
+      toast(`已绑定参考视频：${ACTIVE_HF_REF}`);
+      input.value = '';
+    }
+
+    async function init() {
+      const meta = await (await fetch('/api/meta')).json();
+      document.getElementById('voiceSel').innerHTML = (meta.voices || [])
+        .map(v => `<option value="${v}">${v}</option>`).join('');
+      await Promise.all([loadTopics(false), loadEpisodes(), loadBgm(), loadModels(), loadHfSuiteStatus()]);
+    }
+
+    async function loadModels() {
+      const res = await (await fetch('/api/models')).json();
+      const pill = document.getElementById('heroPill');
+      if (res.active_hero) {
+        pill.textContent = `Tripo 主角: ${res.active_hero.slice(0, 16)}`;
+        pill.classList.add('live');
+      } else {
+        pill.textContent = '主角: 无 (纯 2D 动效)';
+        pill.classList.remove('live');
+      }
+    }
+
+    async function uploadHero(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      toast('正在上传 Tripo C端 .glb 主角...');
+      const res = await fetch('/api/model/upload', {
+        method: 'POST',
+        headers: { 'X-Filename': encodeURIComponent(file.name) },
+        body: await file.arrayBuffer(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || '上传失败');
+        return;
+      }
+      toast(`已设为 3D 主角：${data.name}（零 API 扣费）`);
+      await loadModels();
+      input.value = '';
+    }
+
+    async function loadBgm() {
+      const res = await (await fetch('/api/bgm')).json();
+      const files = res.files || [];
+      const pill = document.getElementById('bgmPill');
+      if (files.length > 0) {
+        const top = files[0];
+        pill.textContent = `BGM: ${top.name.slice(0, 18)} (30%)`;
+        pill.classList.add('live');
+      } else {
+        pill.textContent = 'BGM: 待上传 We Never (30%)';
+        pill.classList.remove('live');
+      }
+    }
+
+    async function uploadBgm(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      toast('正在上传 BGM...');
+      const res = await fetch('/api/bgm/upload', {
+        method: 'POST',
+        headers: { 'X-Filename': encodeURIComponent(file.name) },
+        body: await file.arrayBuffer(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || '上传失败');
+        return;
+      }
+      toast(`已上传 ${data.name}，后续一键生成与混音将自动以 30% 音量加入`);
+      await loadBgm();
+      input.value = '';
+    }
+
+    async function applyPostProcess() {
+      if (!ACTIVE_SLUG) return;
+      const btn = document.getElementById('postBtn');
+      btn.disabled = true;
+      const speed = parseFloat(document.getElementById('speedSel').value || '1.1');
+      document.getElementById('progressCard').classList.remove('hidden');
+      document.getElementById('stageLabel').textContent = `正在应用 ${speed}x 加速 + 30% BGM...`;
+      document.getElementById('jobBadge').textContent = '运行中';
+      const res = await fetch('/api/postprocess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: ACTIVE_SLUG, speed, bgm: 'auto', bgm_volume: 0.30 }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        btn.disabled = false;
+        toast(data.error || '处理失败');
+        return;
+      }
+      if (POLL_TIMER) clearInterval(POLL_TIMER);
+      POLL_TIMER = setInterval(() => pollJob(data.job.id, 'post'), 1200);
+    }
+
+    async function loadTopics(refresh) {
+      const grid = document.getElementById('topicGrid');
+      const rBtn = document.getElementById('refreshBtn');
+      const q = (document.getElementById('skillQueryInput')?.value || '').trim();
+      const label = MODE === 'infogap' ? ' Awesome 信息差' : (MODE === 'findskills' ? ' Find-Skills 技能' : '');
+      if (refresh && rBtn) rBtn.disabled = true;
+      if (refresh) grid.innerHTML = `<div style="font-size:13px;color:var(--muted);">正在刷新${label}热点...</div>`;
+      try {
+        let url = '';
+        if (MODE === 'infogap') {
+          url = '/api/infogap/topics?live=' + (refresh ? '1' : '0');
+        } else if (MODE === 'findskills') {
+          if (refresh && !q) FINDSKILLS_PAGE += 1;
+          else if (q) FINDSKILLS_PAGE = 0;
+          url = '/api/findskills/topics?q=' + encodeURIComponent(q) + '&live=' + (refresh ? '1' : '0') + '&page=' + FINDSKILLS_PAGE + '&limit=8';
+        } else if (MODE === 'hfsuite') {
+          url = '/api/hf-suite/topics?source=' + encodeURIComponent(SELECTED_HF_SRC) + '&live=' + (refresh ? '1' : '0');
+        } else {
+          url = '/api/horizon/topics?live=' + (refresh ? '1' : '0');
+        }
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const res = await resp.json();
+        const limit = MODE === 'findskills' ? 8 : ((MODE === 'infogap' || MODE === 'hfsuite') ? 6 : 4);
+        TOPICS = (res.topics || []).slice(0, limit);
+        if (refresh || !SELECTED_TOPIC_ID || !TOPICS.some(t => t.id === SELECTED_TOPIC_ID)) {
+          SELECTED_TOPIC_ID = TOPICS[0]?.id || null;
+        }
+        renderTopics();
+        if (refresh) {
+          if (MODE === 'findskills') {
+            toast(`已刷新热门技能榜（共 ${TOPICS.length} 个，含 ${res.live_count || 0} 个 GitHub 实时热榜）`);
+          } else {
+            toast(`已刷新热点（共 ${TOPICS.length} 个）`);
+          }
+        }
+      } catch (e) {
+        toast('刷新热点失败，已保留本地热门榜');
+      } finally {
+        if (rBtn) rBtn.disabled = false;
+      }
+    }
+
+    function renderTopics() {
+      const grid = document.getElementById('topicGrid');
+      const isFind = MODE === 'findskills';
+      const isHf = MODE === 'hfsuite';
+      grid.innerHTML = TOPICS.map(t => `
+        <button class="topic-chip ${t.id === SELECTED_TOPIC_ID ? 'selected' : ''}" onclick="pickTopic('${t.id}')">
+          <div class="topic-top">
+            <span class="${t.rendered ? 'badge-done' : 'badge-new'}">${isFind && t.rank ? (t.rendered ? `已生成 · #${t.rank}` : `🔥 热门榜 #${t.rank}`) : (t.rendered ? '已生成' : '推荐新选题')}</span>
+            <span class="score">${isFind && t.leaderboard_score ? `榜分 ${t.leaderboard_score}` : `雷达 ${t.weighted_score} 分`}</span>
+          </div>
+          <div class="topic-title">${t.title}</div>
+          <div class="topic-meta">${isFind && t.popularity_label ? `${t.popularity_label} · ` : ''}${t.category} · ${t.metric || '硬核科普'} · ${t.source || ''}${isHf && t.auto_style_name ? ` · <span style="color:var(--cyan);">自适应: ${t.auto_style_name} · ${t.auto_registry_query}</span>` : (isFind && t.recommended_workflow_name ? ` · <span style="color:var(--cyan);">自适应: ${t.recommended_workflow_name}</span>` : (t.info_gap_angle ? ` · <span style="color:var(--cyan);">信息差: ${t.info_gap_angle}</span>` : ''))}</div>
+          ${t.install_cmd ? `<div style="font-size:11px;color:#93c5fd;margin-top:5px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">$ ${t.install_cmd}</div>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function pickTopic(id) {
+      SELECTED_TOPIC_ID = id;
+      renderTopics();
+    }
+
+    async function loadEpisodes() {
+      const res = await (await fetch('/api/episodes')).json();
+      const eps = (res.episodes || []).filter(e => e.has_mp4);
+      const hist = res.history || [];
+      document.getElementById('histToggle').textContent = `历史成片 (${eps.length})`;
+      document.getElementById('rotPill').textContent = `防同质化已轮换 ${hist.length} 期`;
+      document.getElementById('historyList').innerHTML = eps.map(ep => `
+        <div class="hist-item" onclick="openEpisode('${ep.slug}')">
+          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ep.title}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">${ep.mp4_size_mb} MB · ${ep.history?.theme || 'auto'} / ${ep.history?.cover_style || 'split_vs'}</div>
+        </div>
+      `).join('') || '<div style="font-size:12px;color:var(--muted);">暂无已渲染成片</div>';
+
+      if (!ACTIVE_SLUG && eps.length > 0) {
+        await openEpisode(eps[0].slug);
+      }
+    }
+
+    async function openEpisode(slug) {
+      ACTIVE_SLUG = slug;
+      const data = await (await fetch(`/api/episodes/${slug}`)).json();
+      document.getElementById('historyDrawer').classList.remove('open');
+      showResult({
+        slug,
+        title: data.episode?.title || slug,
+        mp4_url: `/builds/${slug}/output/${slug}.mp4`,
+        cover_url: `/builds/${slug}/output/${slug}_cover_3x4.png`,
+        mp4_download_url: `/api/download/${slug}/mp4`,
+        cover_download_url: `/api/download/${slug}/cover`,
+        selected_styles: data.history || {},
+        titles: data.titles || [],
+        hashtags: data.hashtags || '',
+        hooks_6: data.hooks_6 || [],
+        channels_desc: data.channels_desc || '',
+        quality_gate: data.quality_gate || null,
+        seo_audit: data.seo_audit || null,
+        pacing_check: data.pacing_check || null,
+      });
+    }
+
+    function showResult(r) {
+      ACTIVE_SLUG = r.slug;
+      const card = document.getElementById('resultCard');
+      card.classList.remove('hidden');
+      document.getElementById('resTitle').textContent = r.title || r.slug;
+      document.getElementById('resSlug').textContent = r.slug;
+      const bust = '?t=' + Date.now();
+      document.getElementById('resCover').src = (r.cover_url || '') + bust;
+      document.getElementById('resVideo').src = (r.mp4_url || '') + bust;
+      document.getElementById('dlCover').href = r.cover_download_url || '#';
+      document.getElementById('dlVideo').href = r.mp4_download_url || '#';
+
+      const st = r.selected_styles || {};
+      const labels = [
+        st.skill_workflow ? `工作流: ${st.skill_workflow}` : '',
+        st.theme ? `配色: ${st.theme}` : '',
+        st.bg_motion ? `背景: ${st.bg_motion}` : '',
+        st.fx_preset ? `特效: ${st.fx_preset}` : '',
+        st.caption_style ? `字幕: ${st.caption_style}` : '',
+        st.cover_style ? `封面: ${st.cover_style}` : '',
+      ].filter(Boolean);
+      document.getElementById('resStyles').innerHTML = labels.map(l => `<span class="pill">${l}</span>`).join('');
+
+      CURRENT_TITLES = (r.titles || []).map(t => t.text || '');
+      document.getElementById('resTitles').innerHTML = (r.titles || []).map((t, idx) => `
+        <div class="title-row">
+          <div><span class="hook">${t.hook}</span>${t.text}${typeof t.chars === 'number' ? ` <span class="pill" style="font-size:10.5px;margin-left:6px;">${t.chars}字 ≤22</span>` : ''}</div>
+          <button class="btn" style="padding:4px 10px;font-size:12px;flex-shrink:0;" onclick="copyTitle(${idx})">复制</button>
+        </div>
+      `).join('');
+      CURRENT_HASHTAGS = r.hashtags || '';
+      document.getElementById('resTags').textContent = CURRENT_HASHTAGS;
+      CURRENT_DESC = r.channels_desc || '';
+
+      const badges = [];
+      if (r.quality_gate?.verdict) badges.push(`<span class="pill ${r.quality_gate.risk_level === 'low' ? 'live' : ''}">Easel 合规: ${r.quality_gate.verdict}</span>`);
+      if (r.seo_audit?.score) badges.push(`<span class="pill ${r.seo_audit.score.includes('✅') ? 'live' : ''}">Easel 搜一搜: ${r.seo_audit.score}</span>`);
+      if (r.pacing_check?.score) badges.push(`<span class="pill ${r.pacing_check.score.includes('✅') ? 'live' : ''}">ViMax 节拍: ${r.pacing_check.score}</span>`);
+      document.getElementById('opsBadges').innerHTML = badges.join('');
+
+      const repParts = [];
+      if (r.quality_gate?.issues?.length) {
+        repParts.push(`<div><strong>合规提示：</strong>${r.quality_gate.issues.map(i => `「${i.text}」${i.suggestion}`).join('；')}</div>`);
+      } else if (r.quality_gate?.passed?.length) {
+        repParts.push(`<div><strong>合规通过：</strong>${r.quality_gate.passed.join(' · ')}</div>`);
+      }
+      if (r.seo_audit?.top_fixes?.length) {
+        repParts.push(`<div><strong>SEO 建议：</strong>${r.seo_audit.top_fixes.join('；')}</div>`);
+      }
+      if (r.pacing_check?.notes?.length) {
+        repParts.push(`<div><strong>五幕节拍：</strong>${r.pacing_check.notes.join(' · ')}</div>`);
+      }
+      document.getElementById('opsReport').innerHTML = repParts.join('');
+
+      const hooks = r.hooks_6 || [];
+      CURRENT_HOOKS = hooks.map(h => `${h.line1}\n${h.line2}`);
+      document.getElementById('opsHooks').innerHTML = hooks.map((h, idx) => `
+        <div class="title-row" style="align-items:flex-start;">
+          <div style="font-size:12.5px;line-height:1.5;"><span class="hook">${h.formula}</span><div>${h.line1}</div><div style="color:var(--muted);">${h.line2}</div></div>
+          <button class="btn" style="padding:4px 10px;font-size:12px;flex-shrink:0;" onclick="copyHook(${idx})">复制</button>
+        </div>
+      `).join('');
+    }
+
+    function setStepper(currentStage, status) {
+      const idx = STAGES.indexOf(currentStage);
+      document.querySelectorAll('.step').forEach((el, i) => {
+        el.className = 'step';
+        if (status === 'done') el.classList.add('done');
+        else if (status === 'error' && i === Math.max(0, idx)) el.classList.add('error');
+        else if (i < idx) el.classList.add('done');
+        else if (i === idx) el.classList.add('active');
+      });
+    }
+
+    async function startOneClick() {
+      const btn = document.getElementById('goBtn');
+      let endpoint = '/api/oneclick';
+      let payload;
+      if (MODE === 'hfsuite') {
+        endpoint = '/api/hf-suite/run';
+        payload = {
+          topic_id: SELECTED_TOPIC_ID,
+          source: SELECTED_HF_SRC,
+          ref_video: ACTIVE_HF_REF || '',
+          voice: document.getElementById('voiceSel').value,
+          speed: parseFloat(document.getElementById('speedSel').value || '1.1'),
+          bgm_volume: 0.30,
+        };
+      } else {
+        payload = {
+          mode: MODE,
+          topic_id: (MODE === 'horizon' || MODE === 'infogap' || MODE === 'findskills') ? SELECTED_TOPIC_ID : undefined,
+          skill_workflow: MODE === 'findskills' ? SELECTED_SKILL_WF : undefined,
+          skill_query: MODE === 'findskills' ? (document.getElementById('skillQueryInput')?.value || '').trim() : undefined,
+          skill_page: MODE === 'findskills' ? FINDSKILLS_PAGE : undefined,
+          custom_topic: MODE === 'custom' ? document.getElementById('customTopic').value.trim() : undefined,
+          custom_metric: MODE === 'custom' ? document.getElementById('customMetric').value.trim() : undefined,
+          voice: document.getElementById('voiceSel').value,
+          speed: parseFloat(document.getElementById('speedSel').value || '1.1'),
+          bgm: 'auto',
+          bgm_volume: 0.30,
+          scene_3d: !!document.getElementById('prefer3dChk')?.checked,
+        };
+        if (MODE === 'custom' && !payload.custom_topic) {
+          toast('请先输入自定义主题');
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      document.getElementById('progressCard').classList.remove('hidden');
+      document.getElementById('stageLabel').textContent = MODE === 'hfsuite' ? '启动 HyperFrames 四件套独立流水线...' : '启动一键流水线...';
+      document.getElementById('jobBadge').textContent = '运行中';
+      document.getElementById('logBox').textContent = '';
+      setStepper('horizon', 'running');
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        btn.disabled = false;
+        toast(data.error || '启动失败');
+        return;
+      }
+      if (POLL_TIMER) clearInterval(POLL_TIMER);
+      POLL_TIMER = setInterval(() => pollJob(data.job.id, 'oneclick'), 1500);
+    }
+
+    async function restyleCover() {
+      if (!ACTIVE_SLUG) return;
+      const btn = document.getElementById('restyleBtn');
+      btn.disabled = true;
+      document.getElementById('progressCard').classList.remove('hidden');
+      document.getElementById('stageLabel').textContent = '正在一键切换封面风格...';
+      document.getElementById('jobBadge').textContent = '运行中';
+      const res = await fetch('/api/restyle-cover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: ACTIVE_SLUG }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        btn.disabled = false;
+        toast(data.error || '切换失败');
+        return;
+      }
+      if (POLL_TIMER) clearInterval(POLL_TIMER);
+      POLL_TIMER = setInterval(() => pollJob(data.job.id, 'restyle'), 1200);
+    }
+
+    async function pollJob(jobId, kind) {
+      const res = await (await fetch('/api/jobs')).json();
+      const job = (res.jobs || []).find(j => j.id === jobId);
+      if (!job) return;
+      document.getElementById('stageLabel').textContent = job.stage_label || '';
+      const logBox = document.getElementById('logBox');
+      logBox.textContent = job.logs || '';
+      logBox.scrollTop = logBox.scrollHeight;
+      if (kind === 'oneclick') setStepper(job.stage, job.status);
+
+      if (job.status !== 'running') {
+        clearInterval(POLL_TIMER);
+        document.getElementById('goBtn').disabled = false;
+        document.getElementById('restyleBtn').disabled = false;
+        const pBtn = document.getElementById('postBtn');
+        if (pBtn) pBtn.disabled = false;
+        document.getElementById('jobBadge').textContent = job.status === 'done' ? '完成 ✅' : '失败 ❌';
+        if (job.status === 'done') {
+          if (kind === 'oneclick' && job.result) {
+            showResult(job.result);
+            toast('全流程完成，可直接下载视频与封面！');
+            await Promise.all([loadTopics(false), loadEpisodes()]);
+          } else if (kind === 'restyle' && job.result) {
+            document.getElementById('resCover').src = job.result.cover_url + '?t=' + Date.now();
+            toast(`封面已切换为 ${job.result.cover_style}`);
+          } else if (kind === 'post' && job.result) {
+            document.getElementById('resVideo').src = job.result.mp4_url + '?t=' + Date.now();
+            toast('已应用 1.1x 加速与 30% BGM 混音！');
+          }
+        } else {
+          toast('任务出错，请展开日志查看');
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

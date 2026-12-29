@@ -1,0 +1,143 @@
+[
+  {
+    "slug": "test_time_compute_scaling",
+    "theme": "crimson_pulse",
+    "bg_motion": "scanline_sweep",
+    "caption_style": "spring_pop",
+    "s01": "hex_pulse_grid",
+    "s02": "funnel_choke",
+    "s03": "router_pods",
+    "s04": "bar_cards",
+    "cover_style": "split_vs",
+    "fx_preset": "rgb_glitch_cut"
+  },
+  {
+    "slug": "diffusion_transformer_video",
+    "theme": "violet_pulse",
+    "bg_motion": "aurora_waves",
+    "caption_style": "electric_rough",
+    "s01": "waveform_burst",
+    "s02": "pipeline_jam",
+    "s03": "layered_shield",
+    "s04": "radial_gauges",
+    "cover_style": "editorial_magazine",
+    "fx_preset": "laser_draw_frame"
+  },
+  {
+    "slug": "world_model_physics",
+    "theme": "emerald_matrix",
+    "bg_motion": "starfield_parallax",
+    "caption_style": "slam_shock",
+    "s01": "orbit_nodes",
+    "s02": "dense_grid",
+    "s03": "dual_stream_fusion",
+    "s04": "bar_cards",
+    "cover_style": "bento_cards",
+    "fx_preset": "light_sweep_wipe",
+    "particle_fx": "rising_embers"
+  },
+  {
+    "slug": "speculative_decoding_speedup",
+    "theme": "linear_graphite",
+    "bg_motion": "cyber_hex_drift",
+    "caption_style": "whip_snap",
+    "s01": "radar",
+    "s02": "funnel_choke",
+    "s03": "router_pods",
+    "s04": "radial_gauges",
+    "cover_style": "bento_cards",
+    "fx_preset": "cyber_scramble_surge"
+  },
+  {
+    "slug": "sparse_attention_longctx",
+    "theme": "cyber_cyan",
+    "bg_motion": "grid_drift",
+    "caption_style": "slam_shock",
+    "s01": "hex_pulse_grid",
+    "s02": "overload_meter",
+    "s03": "step_cascade",
+    "s04": "versus_matrix",
+    "s05": "split_verdict",
+    "cover_style": "editorial_magazine",
+    "fx_preset": "iris_zoom_pulse",
+    "scene_3d_stage": "stage_gallery_pillars"
+  },
+  {
+    "slug": "hn_ai_6a8d4c",
+    "theme": "editorial_obsidian",
+    "bg_motion": "starfield_parallax",
+    "caption_style": "electric_rough",
+    "s01": "waveform_burst",
+    "s02": "pipeline_jam",
+    "s03": "layered_shield",
+    "s04": "versus_matrix",
+    "s05": "editorial_quote",
+    "cover_style": "split_vs",
+    "fx_preset": "laser_draw_frame",
+    "scene_3d_stage": "stage_plinth_arch"
+  },
+  {
+    "slug": "hn_ai_60bba5",
+    "theme": "emerald_matrix",
+    "bg_motion": "cyber_hex_drift",
+    "caption_style": "spring_pop",
+    "s01": "radar",
+    "s02": "overload_meter",
+    "s03": "step_cascade",
+    "s04": "bar_cards",
+    "s05": "split_verdict",
+    "cover_style": "editorial_magazine",
+    "fx_preset": "kinetic_slam",
+    "scene_3d_stage": "stage_gallery_pillars"
+  },
+  {
+    "slug": "mcp_agent_protocol_gap",
+    "theme": "linear_graphite",
+    "bg_motion": "starfield_parallax",
+    "caption_style": "electric_rough",
+    "s01": "orbit_nodes",
+    "s02": "funnel_choke",
+    "s03": "router_pods",
+    "s04": "versus_matrix",
+    "s05": "orbital_thesis",
+    "cover_style": "bento_cards",
+    "fx_preset": "rgb_glitch_cut",
+    "scene_3d_stage": "stage_orbital_frame"
+  },
+  {
+    "slug": "affaan_ecc_harness",
+    "theme": "amber_forge",
+    "bg_motion": "grid_drift",
+    "caption_style": "type_reveal",
+    "s01": "hex_pulse_grid",
+    "s02": "overload_meter",
+    "s03": "step_cascade",
+    "s04": "radial_gauges",
+    "s05": "split_verdict",
+    "cover_style": "spotlight_ring",
+    "fx_preset": "cyber_scramble_surge",
+    "scene_3d_stage": "stage_gallery_pillars"
+  },
+  {
+    "slug": "hfsuite_8b7e9c13",
+    "hf_suite_style": "finance-explainer"
+  },
+  {
+    "slug": "hfsuite_5cf0db72",
+    "hf_suite_style": "3d-brand-explainer"
+  },
+  {
+    "slug": "obra_superpowers",
+    "theme": "linear_graphite",
+    "bg_motion": "starfield_parallax",
+    "caption_style": "type_reveal",
+    "s01": "radar",
+    "s02": "overload_meter",
+    "s03": "step_cascade",
+    "s04": "radial_gauges",
+    "s05": "split_verdict",
+    "cover_style": "editorial_magazine",
+    "fx_preset": "cyber_scramble_surge",
+    "scene_3d_stage": "stage_gallery_pillars"
+  }
+]

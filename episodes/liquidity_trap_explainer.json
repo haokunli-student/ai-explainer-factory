@@ -1,0 +1,131 @@
+{
+  "slug": "liquidity_trap_explainer",
+  "title": "流动性陷阱：为什么央行疯狂放水，钱却流不到实体经济？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+6%",
+  "theme": "emerald_matrix",
+  "bg_motion": "radial_breathe",
+  "caption_style": "kinetic_slide",
+  "s01": {
+    "variant": "orbit_nodes",
+    "badge": "货币银行学 · AI动画科普",
+    "title_line1": "利率降到接近零",
+    "title_line2_prefix": "央行放水为何",
+    "title_line2_accent": "推不动经济？",
+    "tags": ["凯恩斯理论", "流动性偏好", "零利率下限", "传导受阻"],
+    "winner_badge": "核心",
+    "winner_label": "流动性陷阱",
+    "narration": "货币银行学里有一个经典困境：央行把利率降到接近零，不断往市场里放水，为什么投资和消费还是纹丝不动？这就是凯恩斯提出的流动性陷阱。",
+    "captions": [
+      ["货币银行学经典困境", ["经典困境"], "cyan"],
+      ["央行把利率降到接近零", ["接近零"], "cyan"],
+      ["投资消费却纹丝不动？", ["纹丝不动"], "orange"],
+      ["这就是「流动性陷阱」", ["流动性陷阱"], "lime"]
+    ]
+  },
+  "s02": {
+    "variant": "pipeline_jam",
+    "badge": "传导困境 · 政策卡顿链条",
+    "title_prefix": "钱放出来了，",
+    "title_accent": "却卡在半路",
+    "input_tag": "MONEY",
+    "input_text": "“央行降息 + 增发基础货币”",
+    "pipeline_steps": ["央行降息", "利率触底", "囤积现金", "实体缺钱"],
+    "lost_tags": ["资金空转", "借贷意愿低"],
+    "meter_label": "传导损耗",
+    "warn_badge": "⚠ 政策失灵",
+    "bottom_left": "货币供给增加 ≠ 投资增加",
+    "bottom_right": "现金成为零成本避风港",
+    "narration": "按照凯恩斯的流动性偏好理论，当名义利率跌到极低位置，买债券几乎没有收益，大家宁愿把钱攥在手里。新增货币在金融体系里空转，根本流不进实体经济。",
+    "captions": [
+      ["凯恩斯流动性偏好理论", ["流动性偏好"], "cyan"],
+      ["利率极低买债几乎没收益", ["没收益"], "orange"],
+      ["大家宁愿把钱攥在手里", ["攥在手里"], "orange"],
+      ["资金空转流不进实体经济", ["资金空转"], "orange"]
+    ]
+  },
+  "s03": {
+    "variant": "dual_stream_fusion",
+    "badge": "破局机制 · 政策协同核心",
+    "title_prefix": "走出陷阱：",
+    "title_accent": "双轨协同发力",
+    "streams": ["扩张性财政政策", "稳定市场预期"],
+    "output_label": "激活有效需求与投资",
+    "input_text": "财政直达 + 预期引导",
+    "core_label": "协同破局",
+    "core_sub": "FISCAL + EXPECT",
+    "pods": ["减税降费", "基建投资", "消费补贴", "就业托底", "通胀预期", "信用担保", "利率前瞻", "结构工具"],
+    "active_indices": [1, 6],
+    "stat_label": "货币传导效率",
+    "stat_from": "18%",
+    "stat_num_from": 18,
+    "stat_num_to": 85,
+    "stat_unit": "%",
+    "stat_note": "· 逐步修复",
+    "narration": "既然单纯降息像推绳子一样使不上劲，破局就必须双轨发力：一边用财政政策直接创造投资和需求，一边稳定通胀与收入预期，让沉淀的现金重新流动起来。",
+    "captions": [
+      ["单纯降息像「推绳子」", ["推绳子"], "orange"],
+      ["破局必须靠双轨发力", ["双轨发力"], "cyan"],
+      ["财政直接创造有效需求", ["有效需求"], "lime"],
+      ["稳定预期让现金流动起来", ["流动起来"], "lime"]
+    ]
+  },
+  "s04": {
+    "variant": "split_metrics",
+    "badge": "正常状态 VS 流动性陷阱",
+    "title_prefix": "三大机制",
+    "title_accent": "全面反转",
+    "cards": [
+      {"title": "利率敏感度", "badge": "曲线走平", "old_label": "正常期", "old_val": "降息刺激借贷", "new_label": "陷阱期", "new_val": "需求弹性近零", "old_scale": 0.85, "new_scale": 0.18},
+      {"title": "货币去向", "badge": "资产替代", "old_label": "正常期", "old_val": "流向债市实体", "new_label": "陷阱期", "new_val": "转为现金储蓄", "old_scale": 0.80, "new_scale": 0.92},
+      {"title": "核心破局工具", "badge": "政策切换", "old_label": "正常期", "old_val": "常规货币政策", "new_label": "陷阱期", "new_val": "财政 + 预期协同", "old_scale": 0.72, "new_scale": 0.95}
+    ],
+    "banner_title": "《货币银行学》核心启示",
+    "banner_sub": "流动性需求曲线近乎水平，货币政策效能衰减",
+    "banner_val": "预期为王",
+    "narration": "对照正常时期，三大机制完全反转：利率降到地板后借贷弹性趋近于零，货币大量沉淀为现金储蓄，破局主力必须从单一货币政策转向财政与预期协同。",
+    "captions": [
+      ["正常与陷阱三大反转", ["三大反转"], "cyan"],
+      ["降息后借贷弹性趋近零", ["趋近零"], "orange"],
+      ["货币沉淀为现金储蓄", ["现金储蓄"], "orange"],
+      ["主力转向财政与预期协同", ["预期协同"], "lime"]
+    ]
+  },
+  "s05": {
+    "badge": "货币银行学 · 理论总结",
+    "old_thesis": "只要印钱就能刺激经济",
+    "new_thesis_line1": "比放水更关键的是",
+    "new_thesis_accent": "疏通传导与重建信心",
+    "cta": "点赞收藏 · 读懂更多金融原理",
+    "narration": "归根结底，流动性陷阱告诉我们：比放水本身更关键的，是疏通货币传导并重建市场信心。觉得讲透了，记得点赞收藏。",
+    "captions": [
+      ["流动性陷阱的核心启示", ["核心启示"], "cyan"],
+      ["比放水本身更关键的是", ["更关键"], "lime"],
+      ["疏通传导并重建市场信心", ["重建市场信心"], "lime"],
+      ["点赞收藏读懂更多金融", ["金融"], "cyan"]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "货币银行学 · AI动画",
+    "line1_accent": "利率",
+    "line1_rest": "降到接近零",
+    "line2_prefix": "为何放水",
+    "line2_accent": "推不动经济？",
+    "sub_prefix": "动画讲透 ",
+    "sub_accent": "流动性陷阱",
+    "sub_suffix": "：凯恩斯偏好理论",
+    "left_title": "政策传导受阻 · 陷阱期",
+    "left_nodes": ["央行降息", "利率触底", "囤积现金", "实体缺钱"],
+    "left_pill": "资金空转 · 借贷停滞",
+    "right_title": "破局之道 · 协同发力",
+    "right_inputs": ["财政政策", "预期引导"],
+    "right_core": "协同破局",
+    "right_core_sub": "LIQUIDITY TRAP",
+    "right_pill": "重建信心 · 激活需求",
+    "chips": [
+      ["货币", "银行学"],
+      ["流动性", "陷阱"],
+      ["政策", "传导"]
+    ]
+  }
+}

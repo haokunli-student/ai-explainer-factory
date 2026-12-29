@@ -1,0 +1,329 @@
+{
+  "slug": "hn_ai_6a8d4c",
+  "title": "热点速递：Show HN: Aotol AI – Offline LLM app runs o",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 硬核 AI 科普",
+    "title_line1": "Show",
+    "title_line2_prefix": "到底是怎么",
+    "title_line2_accent": "做到的？",
+    "tags": [
+      "Show",
+      "1+ 热度",
+      "核心机制",
+      "前沿实测"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "Show",
+    "narration": "最近AI圈又刷屏一个硬核概念：Show。不用死堆算力，居然能做到1+ 热度，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏Show",
+        [
+          "Show"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现1+ 热度",
+        [
+          "1+ 热度"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "旧方案痛点：",
+    "title_accent": "效率低、成本高",
+    "input_tag": "OLD",
+    "input_text": "“面对 Show，传统方法为什么总是卡住？”",
+    "funnel_top": "传统全量串行处理",
+    "funnel_neck": "算力与带宽瓶颈",
+    "lost_tags": [
+      "耗时拉长",
+      "成本飙升"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "冗余步骤多 · 资源浪费",
+    "bottom_right": "很难大规模落地",
+    "narration": "先看旧方案卡在哪：传统全量串行处理，一遇到算力与带宽瓶颈，直接导致耗时拉长，速度和成本根本压不住。",
+    "captions": [
+      [
+        "传统全量串行处理",
+        [
+          "传统全量"
+        ],
+        "orange"
+      ],
+      [
+        "撞上算力与带宽瓶颈",
+        [
+          "算力与带"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致耗时拉长",
+        [
+          "耗时拉长"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · Show",
+    "title_prefix": "新架构破局：",
+    "title_accent": "实现 1+ 热度",
+    "streams": [
+      "关键信号提取",
+      "并行加速引擎"
+    ],
+    "output_label": "实测达成 1+ 热度",
+    "input_text": "原始输入任务",
+    "core_label": "Show",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "输入结构拆解",
+      "核心模块压缩",
+      "高速并发输出"
+    ],
+    "pods": [
+      "信号采样",
+      "特征筛选",
+      "核心路由",
+      "轻量计算",
+      "缓存复用",
+      "结果校验",
+      "边界防护",
+      "稳定输出"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "综合效率跃迁",
+    "stat_from": "1.0x",
+    "stat_num_from": 10,
+    "stat_num_to": 32,
+    "stat_unit": "x",
+    "stat_note": "· 1+ 热度",
+    "narration": "Show的巧妙之处在于三步：输入结构拆解，再做核心模块压缩，最后高速并发输出，直接跑出实测达成 1+ 热度。",
+    "captions": [
+      [
+        "第一步：输入结构拆解",
+        [
+          "输入结构"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：核心模块压缩",
+        [
+          "核心模块"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：高速并发输出",
+        [
+          "高速并发"
+        ],
+        "lime"
+      ],
+      [
+        "达成实测达成 1+ 热度",
+        [
+          "实测达成"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "关键指标突破",
+        "badge": "1+ 热度",
+        "old_label": "旧版",
+        "old_val": "基准水平",
+        "new_label": "新版",
+        "new_val": "1+ 热度",
+        "old_scale": 0.35,
+        "new_scale": 0.95,
+        "gauge_pct": 90
+      },
+      {
+        "title": "核心精度保持",
+        "badge": "96%",
+        "old_label": "旧版",
+        "old_val": "基准 100%",
+        "new_label": "新版",
+        "new_val": "几乎无损",
+        "old_scale": 1.0,
+        "new_scale": 0.96,
+        "gauge_pct": 96
+      },
+      {
+        "title": "综合部署成本",
+        "badge": "显著下降",
+        "old_label": "旧版",
+        "old_val": "资源吃紧",
+        "new_label": "新版",
+        "new_val": "轻松扩容",
+        "old_scale": 0.92,
+        "new_scale": 0.3,
+        "gauge_pct": 82
+      }
+    ],
+    "banner_title": "Show 正在改写效率天花板",
+    "banner_sub": "来自实时科技热榜：Show HN: Aotol",
+    "banner_val": "1+ 热度",
+    "narration": "看这三组关键指标：关键指标突破做到1+ 热度，核心精度保持保持96%，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "关键指标突破1+ 热度",
+        [
+          "1+ 热度"
+        ],
+        "cyan"
+      ],
+      [
+        "核心精度保持96%",
+        [
+          "96%"
+        ],
+        "lime"
+      ],
+      [
+        "综合部署成本明显改善",
+        [
+          "综合部署"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "variant": "auto",
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "只能靠死堆算力硬扛",
+    "new_thesis_line1": "抓准 Show 关键机制",
+    "new_thesis_accent": "用更少资源跑出强效果",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是只能靠死堆算力硬扛，而是抓准 Show 关键机制，用更少资源跑出强效果。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再只能靠死堆算",
+        [
+          "只能靠死"
+        ],
+        "orange"
+      ],
+      [
+        "用更少资源跑出强效果",
+        [
+          "用更少资"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 硬核 AI 科普",
+    "line1_accent": "Show",
+    "line1_rest": "破局",
+    "line2_prefix": "怎么做到",
+    "line2_accent": "1+ 热度？",
+    "sub_prefix": "一分钟拆解",
+    "sub_accent": "Show",
+    "sub_suffix": "：1+ 热度",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "全量硬算",
+      "瓶颈卡死",
+      "成本飙高",
+      "效率低下"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "Show · 新范式",
+    "right_inputs": [
+      "关键信号提取",
+      "并行加速引擎"
+    ],
+    "right_core": "Show",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "实测达成 1+ 热度",
+    "chips": [
+      [
+        "核心",
+        "Show"
+      ],
+      [
+        "亮点",
+        "1+ 热度"
+      ],
+      [
+        "硬核",
+        "科普"
+      ]
+    ]
+  }
+}

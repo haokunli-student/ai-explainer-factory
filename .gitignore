@@ -1,0 +1,24 @@
+# Generated video/cover builds (huge binary artifacts)
+builds/
+
+# Large local media & fonts (supply locally before rendering)
+assets/bgm/*.mp3
+assets/bgm/*.wav
+assets/bgm/*.m4a
+assets/bgm/*.flac
+assets/bgm/*.ogg
+assets/fonts/*.ttf
+assets/fonts/*.otf
+assets/models/hero/*.glb
+
+# Python / OS / Editor artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

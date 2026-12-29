@@ -1,0 +1,329 @@
+{
+  "slug": "sparse_attention_longctx",
+  "title": "注意力算力暴降 90%：稀疏注意力如何读完百万字？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 架构原理解密",
+    "title_line1": "读百万字代码",
+    "title_line2_prefix": "算力怎么",
+    "title_line2_accent": "直接省 90%？",
+    "tags": [
+      "平方爆炸",
+      "全局锚点",
+      "块稀疏",
+      "超长上下文"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "稀疏注意力",
+    "narration": "最近AI圈又刷屏一个硬核概念：稀疏注意。不用死堆算力，居然能做到计算省 90%，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏稀疏注意",
+        [
+          "稀疏注意"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现计算省 90%",
+        [
+          "计算省 90"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "全员互盯，",
+    "title_accent": "长度翻倍算力翻四倍",
+    "input_tag": "O(n²)",
+    "input_text": "“十万字每个词都要跟其他十万词算一遍？”",
+    "funnel_top": "全连接注意力矩阵",
+    "funnel_neck": "计算量呈平方级炸裂",
+    "lost_tags": [
+      "算力爆表",
+      "首字极慢"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "90% 权重接近零却照算",
+    "bottom_right": "长文推理贵到用不起",
+    "narration": "先看旧方案卡在哪：全连接注意力矩阵，一遇到计算量呈平方级炸裂，直接导致算力爆表，速度和成本根本压不住。",
+    "captions": [
+      [
+        "全连接注意力矩阵",
+        [
+          "全连接注"
+        ],
+        "orange"
+      ],
+      [
+        "撞上计算量呈平方级炸裂",
+        [
+          "计算量呈"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致算力爆表",
+        [
+          "算力爆表"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · 稀疏注意力",
+    "title_prefix": "精准聚焦：",
+    "title_accent": "只连关键语义块",
+    "streams": [
+      "局部窗口精读",
+      "全局锚点直连"
+    ],
+    "output_label": "算力直降 90%",
+    "input_text": "原始输入任务",
+    "core_label": "稀疏注意",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "块级重要性打分",
+      "动态跳过无关块",
+      "局部+全局融合"
+    ],
+    "pods": [
+      "段落分块",
+      "粗略筛查",
+      "全局锚点",
+      "局部滑窗",
+      "高分激活",
+      "低分跳过",
+      "上下文齐",
+      "极速响应"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "无效注意力计算",
+    "stat_from": "100%",
+    "stat_num_from": 100,
+    "stat_num_to": 10,
+    "stat_unit": "%",
+    "stat_note": "· 省下 90%",
+    "narration": "稀疏注意力的巧妙之处在于三步：块级重要性打分，再做动态跳过无关块，最后局部+全局融合，直接跑出算力直降 90%。",
+    "captions": [
+      [
+        "第一步：块级重要性打分",
+        [
+          "块级重要"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：动态跳过无关块",
+        [
+          "动态跳过"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：局部+全局融合",
+        [
+          "局部+全"
+        ],
+        "lime"
+      ],
+      [
+        "达成算力直降 90%",
+        [
+          "算力直降"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "无效计算削减",
+        "badge": "省 90%",
+        "old_label": "稠密",
+        "old_val": "全矩阵算",
+        "new_label": "稀疏",
+        "new_val": "仅算 10%",
+        "old_scale": 1.0,
+        "new_scale": 0.12,
+        "gauge_pct": 90
+      },
+      {
+        "title": "关键信息保留",
+        "badge": "96%",
+        "old_label": "稠密",
+        "old_val": "基准 100%",
+        "new_label": "稀疏",
+        "new_val": "精准命中",
+        "old_scale": 1.0,
+        "new_scale": 0.96,
+        "gauge_pct": 96
+      },
+      {
+        "title": "长文首字延迟",
+        "badge": "快 6x",
+        "old_label": "稠密",
+        "old_val": "等待漫长",
+        "new_label": "稀疏",
+        "new_val": "秒级响应",
+        "old_scale": 0.95,
+        "new_scale": 0.18,
+        "gauge_pct": 86
+      }
+    ],
+    "banner_title": "像人眼一样跳过废话只盯重点",
+    "banner_sub": "动态分块筛选 · 百万字秒级首响",
+    "banner_val": "省 90%",
+    "narration": "看这三组关键指标：无效计算削减做到省 90%，关键信息保留保持96%，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "无效计算削减省 90%",
+        [
+          "省 90%"
+        ],
+        "cyan"
+      ],
+      [
+        "关键信息保留96%",
+        [
+          "96%"
+        ],
+        "lime"
+      ],
+      [
+        "长文首字延迟明显改善",
+        [
+          "长文首字"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "variant": "auto",
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "每个词都和全篇两两连线",
+    "new_thesis_line1": "局部精读 + 全局锚点",
+    "new_thesis_accent": "算力省 90% 照样懂",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是每个词都和全篇两两连线，而是局部精读 + 全局锚点，算力省 90% 照样懂。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再每个词都和全",
+        [
+          "每个词都"
+        ],
+        "orange"
+      ],
+      [
+        "算力省 90% 照样懂",
+        [
+          "算力省"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 架构原理解密",
+    "line1_accent": "省90%",
+    "line1_rest": "算力",
+    "line2_prefix": "稀疏注意力",
+    "line2_accent": "怎么做到的？",
+    "sub_prefix": "告别",
+    "sub_accent": "O(n²) 爆炸",
+    "sub_suffix": "：长文首字提速 6 倍",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "全员两两连线",
+      "平方级爆炸",
+      "无效计算 90%",
+      "首字极慢"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "稀疏注意力 · 新范式",
+    "right_inputs": [
+      "局部窗口精读",
+      "全局锚点直连"
+    ],
+    "right_core": "稀疏注意",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "算力直降 90%",
+    "chips": [
+      [
+        "算力",
+        "-90%"
+      ],
+      [
+        "保留",
+        "96%"
+      ],
+      [
+        "首字",
+        "6x"
+      ]
+    ]
+  }
+}

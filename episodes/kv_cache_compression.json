@@ -1,0 +1,328 @@
+{
+  "slug": "kv_cache_compression",
+  "title": "百万长上下文不爆显存：KV Cache 压缩到底省了什么？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 长上下文科普",
+    "title_line1": "对话越聊越长",
+    "title_line2_prefix": "显存怎么",
+    "title_line2_accent": "直接省 80%？",
+    "tags": [
+      "百万上下文",
+      "KV 缓存",
+      "MLA 压缩",
+      "显存减负"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "KV 压缩",
+    "narration": "最近AI圈又刷屏一个硬核概念：KV压缩。不用死堆算力，居然能做到显存省 80%，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏KV压缩",
+        [
+          "KV压缩"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现显存省 80%",
+        [
+          "显存省 80"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "历史记忆，",
+    "title_accent": "越存越爆满",
+    "input_tag": "MEM",
+    "input_text": "“读完一整本书，记忆表格比模型还大？”",
+    "funnel_top": "完整 KV 历史矩阵",
+    "funnel_neck": "显存容量瞬间触顶",
+    "lost_tags": [
+      "缓存暴涨",
+      "并发骤降"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "每多一个词就存两份向量",
+    "bottom_right": "长文本直接 OOM",
+    "narration": "先看旧方案卡在哪：完整 KV 历史矩阵，一遇到显存容量瞬间触顶，直接导致缓存暴涨，速度和成本根本压不住。",
+    "captions": [
+      [
+        "完整 KV 历史矩阵",
+        [
+          "完整 K"
+        ],
+        "orange"
+      ],
+      [
+        "撞上显存容量瞬间触顶",
+        [
+          "显存容量"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致缓存暴涨",
+        [
+          "缓存暴涨"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · KV 压缩",
+    "title_prefix": "三层瘦身：",
+    "title_accent": "只存关键摘要",
+    "streams": [
+      "低秩投影压缩",
+      "关键 Token 留存"
+    ],
+    "output_label": "显存直降 80%",
+    "input_text": "原始输入任务",
+    "core_label": "KV 压",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "MLA 低秩压缩",
+      "INT8 缓存量化",
+      "冷热窗口驱逐"
+    ],
+    "pods": [
+      "历史笔记",
+      "低秩矩阵",
+      "语义聚焦",
+      "窗口滑移",
+      "向量量化",
+      "按需还原",
+      "高并发槽",
+      "长文流畅"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "KV 缓存占用",
+    "stat_from": "100%",
+    "stat_num_from": 100,
+    "stat_num_to": 20,
+    "stat_unit": "%",
+    "stat_note": "· 省下 80%",
+    "narration": "KV 压缩的巧妙之处在于三步：MLA 低秩压缩，再做INT8 缓存量化，最后冷热窗口驱逐，直接跑出显存直降 80%。",
+    "captions": [
+      [
+        "第一步：MLA 低秩压缩",
+        [
+          "MLA"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：INT8 缓存量化",
+        [
+          "INT8"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：冷热窗口驱逐",
+        [
+          "冷热窗口"
+        ],
+        "lime"
+      ],
+      [
+        "达成显存直降 80%",
+        [
+          "显存直降"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "缓存显存节省",
+        "badge": "省 80%",
+        "old_label": "原版",
+        "old_val": "完整矩阵",
+        "new_label": "压缩",
+        "new_val": "仅剩 20%",
+        "old_scale": 1.0,
+        "new_scale": 0.2,
+        "gauge_pct": 80
+      },
+      {
+        "title": "长文召回精度",
+        "badge": "97%",
+        "old_label": "原版",
+        "old_val": "基准 100%",
+        "new_label": "压缩",
+        "new_val": "几乎无损",
+        "old_scale": 1.0,
+        "new_scale": 0.97,
+        "gauge_pct": 97
+      },
+      {
+        "title": "并发用户容量",
+        "badge": "扩 4x",
+        "old_label": "原版",
+        "old_val": "单机少数",
+        "new_label": "压缩",
+        "new_val": "吞吐飙升",
+        "old_scale": 0.25,
+        "new_scale": 0.95,
+        "gauge_pct": 90
+      }
+    ],
+    "banner_title": "长文本真正卡脖子的不是参数",
+    "banner_sub": "压缩历史笔记 · 百万上下文稳跑",
+    "banner_val": "省 80%",
+    "narration": "看这三组关键指标：缓存显存节省做到省 80%，长文召回精度保持97%，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "缓存显存节省省 80%",
+        [
+          "省 80%"
+        ],
+        "cyan"
+      ],
+      [
+        "长文召回精度97%",
+        [
+          "97%"
+        ],
+        "lime"
+      ],
+      [
+        "并发用户容量明显改善",
+        [
+          "并发用户"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "把整本书一字不漏抄十遍",
+    "new_thesis_line1": "提炼高密度摘要",
+    "new_thesis_accent": "长记忆轻松装进显存",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是把整本书一字不漏抄十遍，而是提炼高密度摘要，长记忆轻松装进显存。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再把整本书一字",
+        [
+          "把整本书"
+        ],
+        "orange"
+      ],
+      [
+        "长记忆轻松装进显存",
+        [
+          "长记忆轻"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 长上下文科普",
+    "line1_accent": "省80%",
+    "line1_rest": "显存",
+    "line2_prefix": "百万长文",
+    "line2_accent": "为什么不卡？",
+    "sub_prefix": "揭秘",
+    "sub_accent": "KV Cache 压缩",
+    "sub_suffix": "：并发直接翻 4 倍",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "完整记忆表",
+      "显存被吃光",
+      "并发骤降",
+      "长文卡死"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "KV 压缩 · 新范式",
+    "right_inputs": [
+      "低秩投影压缩",
+      "关键 Token 留存"
+    ],
+    "right_core": "KV 压",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "显存直降 80%",
+    "chips": [
+      [
+        "显存",
+        "-80%"
+      ],
+      [
+        "召回",
+        "97%"
+      ],
+      [
+        "并发",
+        "4x"
+      ]
+    ]
+  }
+}

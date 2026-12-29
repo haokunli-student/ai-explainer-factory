@@ -1,0 +1,328 @@
+{
+  "slug": "speculative_decoding_speedup",
+  "title": "大模型推理提速 3 倍：投机解码怎么做到不掉精度？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 推理加速科普",
+    "title_line1": "大模型吐字慢",
+    "title_line2_prefix": "怎么做到",
+    "title_line2_accent": "提速 3 倍？",
+    "tags": [
+      "草稿小模型",
+      "并行验证",
+      "零精度损失",
+      "KV 复用"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "投机解码",
+    "narration": "最近AI圈又刷屏一个硬核概念：投机解码。不用死堆算力，居然能做到提速 3.2 倍，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏投机解码",
+        [
+          "投机解码"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现提速 3.2 倍",
+        [
+          "提速 3.2"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "逐字串行，",
+    "title_accent": "算力严重空转",
+    "input_tag": "GPU",
+    "input_text": "“每吐一个字，都要读一遍千亿权重？”",
+    "funnel_top": "千亿参数逐词读取",
+    "funnel_neck": "显存带宽严重瓶颈",
+    "lost_tags": [
+      "算力空转",
+      "延迟拉长"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "一次只算一个 Token",
+    "bottom_right": "带宽吃满 · 算力闲置",
+    "narration": "先看旧方案卡在哪：千亿参数逐词读取，一遇到显存带宽严重瓶颈，直接导致算力空转，速度和成本根本压不住。",
+    "captions": [
+      [
+        "千亿参数逐词读取",
+        [
+          "千亿参数"
+        ],
+        "orange"
+      ],
+      [
+        "撞上显存带宽严重瓶颈",
+        [
+          "显存带宽"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致算力空转",
+        [
+          "算力空转"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · 投机解码",
+    "title_prefix": "草稿先跑：",
+    "title_accent": "一次批验 5 个词",
+    "streams": [
+      "小模型快速起草",
+      "大模型并行验卷"
+    ],
+    "output_label": "提速 3.2 倍且无损",
+    "input_text": "原始输入任务",
+    "core_label": "投机解码",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "草稿预测 5 词",
+      "大模型一次打分",
+      "数学无损回退"
+    ],
+    "pods": [
+      "草稿生成",
+      "候选词栈",
+      "并行打分",
+      "概率对齐",
+      "拒绝采样",
+      "前缀复用",
+      "权重常驻",
+      "流畅吐字"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "单句生成耗时",
+    "stat_from": "3.2s",
+    "stat_num_from": 32,
+    "stat_num_to": 10,
+    "stat_unit": "0ms",
+    "stat_note": "· 提速 3.2x",
+    "narration": "投机解码的巧妙之处在于三步：草稿预测 5 词，再做大模型一次打分，最后数学无损回退，直接跑出提速 3.2 倍且无损。",
+    "captions": [
+      [
+        "第一步：草稿预测 5 词",
+        [
+          "草稿预测"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：大模型一次打分",
+        [
+          "大模型一"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：数学无损回退",
+        [
+          "数学无损"
+        ],
+        "lime"
+      ],
+      [
+        "达成提速 3.2 倍且无损",
+        [
+          "提速 3"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "推理生成速度",
+        "badge": "3.2x",
+        "old_label": "逐词",
+        "old_val": "35 tok/s",
+        "new_label": "投机",
+        "new_val": "112 tok/s",
+        "old_scale": 0.31,
+        "new_scale": 1.0,
+        "gauge_pct": 92
+      },
+      {
+        "title": "输出精度保留",
+        "badge": "100%",
+        "old_label": "基准",
+        "old_val": "原分布",
+        "new_label": "投机",
+        "new_val": "数学无损",
+        "old_scale": 1.0,
+        "new_scale": 1.0,
+        "gauge_pct": 100
+      },
+      {
+        "title": "显存带宽利用",
+        "badge": "拉满",
+        "old_label": "逐词",
+        "old_val": "频繁读取",
+        "new_label": "投机",
+        "new_val": "批处理复用",
+        "old_scale": 0.36,
+        "new_scale": 0.9,
+        "gauge_pct": 88
+      }
+    ],
+    "banner_title": "不改权重也能把推理拉快 3 倍",
+    "banner_sub": "小模型打草稿 · 大模型一次批验",
+    "banner_val": "3.2x",
+    "narration": "看这三组关键指标：推理生成速度做到3.2x，输出精度保留保持100%，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "推理生成速度3.2x",
+        [
+          "3.2x"
+        ],
+        "cyan"
+      ],
+      [
+        "输出精度保留100%",
+        [
+          "100%"
+        ],
+        "lime"
+      ],
+      [
+        "显存带宽利用明显改善",
+        [
+          "显存带宽"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "大象搬砖 · 一字一读",
+    "new_thesis_line1": "小车先探路",
+    "new_thesis_accent": "大车一次全校验",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是大象搬砖 · 一字一读，而是小车先探路，大车一次全校验。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再大象搬砖 ·",
+        [
+          "大象搬砖"
+        ],
+        "orange"
+      ],
+      [
+        "大车一次全校验",
+        [
+          "大车一次"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 推理加速科普",
+    "line1_accent": "提速3倍",
+    "line1_rest": "秘诀",
+    "line2_prefix": "小模型打草稿",
+    "line2_accent": "零损失？",
+    "sub_prefix": "拆解",
+    "sub_accent": "投机解码",
+    "sub_suffix": "：数学严格无损加速",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "逐字预测",
+      "反复读权重",
+      "带宽堵死",
+      "算力空转"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "投机解码 · 新范式",
+    "right_inputs": [
+      "小模型快速起草",
+      "大模型并行验卷"
+    ],
+    "right_core": "投机解码",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "提速 3.2 倍且无损",
+    "chips": [
+      [
+        "速度",
+        "3.2x"
+      ],
+      [
+        "精度",
+        "100%"
+      ],
+      [
+        "零改",
+        "权重"
+      ]
+    ]
+  }
+}

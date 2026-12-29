@@ -1,0 +1,328 @@
+{
+  "slug": "test_time_compute_scaling",
+  "title": "不堆参数也能变聪明？拆解「思考时间换智商」新法则",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 推理范式科普",
+    "title_line1": "参数不动了",
+    "title_line2_prefix": "AI 靠什么",
+    "title_line2_accent": "越想越聪明？",
+    "tags": [
+      "测试时计算",
+      "思维链搜索",
+      "自我验证",
+      "推理 Scaling"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "慢思考引擎",
+    "narration": "最近AI圈又刷屏一个硬核概念：慢思考。不用死堆算力，居然能做到推理提升 2.6x，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏慢思考",
+        [
+          "慢思考"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现推理提升 2.6x",
+        [
+          "推理提升 2"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "张口就答，",
+    "title_accent": "一遇难题就翻车",
+    "input_tag": "FAST",
+    "input_text": "“复杂数学证明，一秒直觉蒙答案？”",
+    "funnel_top": "单路直觉前向输出",
+    "funnel_neck": "错一步后面全跑偏",
+    "lost_tags": [
+      "幻觉放大",
+      "无法回溯"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "没有打草稿与复盘机会",
+    "bottom_right": "复杂任务正确率骤降",
+    "narration": "先看旧方案卡在哪：单路直觉前向输出，一遇到错一步后面全跑偏，直接导致幻觉放大，速度和成本根本压不住。",
+    "captions": [
+      [
+        "单路直觉前向输出",
+        [
+          "单路直觉"
+        ],
+        "orange"
+      ],
+      [
+        "撞上错一步后面全跑偏",
+        [
+          "错一步后"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致幻觉放大",
+        [
+          "幻觉放大"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · 慢思考引擎",
+    "title_prefix": "双轨思考：",
+    "title_accent": "多路径搜索校验",
+    "streams": [
+      "候选推理树展开",
+      "过程奖励打分剪枝"
+    ],
+    "output_label": "复杂题正确率飙升",
+    "input_text": "原始输入任务",
+    "core_label": "慢思考引",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "拆解子问题",
+      "多路草稿验证",
+      "错误分支回溯"
+    ],
+    "pods": [
+      "问题拆解",
+      "草稿树",
+      "反例检查",
+      "步骤打分",
+      "剪枝回溯",
+      "交叉核验",
+      "结论收敛",
+      "稳健输出"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "难题解出率",
+    "stat_from": "32%",
+    "stat_num_from": 32,
+    "stat_num_to": 84,
+    "stat_unit": "%",
+    "stat_note": "· 提升 2.6x",
+    "narration": "慢思考引擎的巧妙之处在于三步：拆解子问题，再做多路草稿验证，最后错误分支回溯，直接跑出复杂题正确率飙升。",
+    "captions": [
+      [
+        "第一步：拆解子问题",
+        [
+          "拆解子问"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：多路草稿验证",
+        [
+          "多路草稿"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：错误分支回溯",
+        [
+          "错误分支"
+        ],
+        "lime"
+      ],
+      [
+        "达成复杂题正确率飙升",
+        [
+          "复杂题正"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "数学推理得分",
+        "badge": "84%",
+        "old_label": "直答",
+        "old_val": "约 32%",
+        "new_label": "慢想",
+        "new_val": "高达 84%",
+        "old_scale": 0.32,
+        "new_scale": 0.84,
+        "gauge_pct": 84
+      },
+      {
+        "title": "错误自我拦截",
+        "badge": "强检出",
+        "old_label": "直答",
+        "old_val": "错到底",
+        "new_label": "慢想",
+        "new_val": "自动回溯",
+        "old_scale": 0.25,
+        "new_scale": 0.9,
+        "gauge_pct": 90
+      },
+      {
+        "title": "训练成本增量",
+        "badge": "省预算",
+        "old_label": "堆参",
+        "old_val": "指数暴涨",
+        "new_label": "慢想",
+        "new_val": "按需分配",
+        "old_scale": 0.95,
+        "new_scale": 0.35,
+        "gauge_pct": 78
+      }
+    ],
+    "banner_title": "AI 增长第二曲线：用思考换智商",
+    "banner_sub": "简单题秒回 · 难题自动多想几步",
+    "banner_val": "2.6x",
+    "narration": "看这三组关键指标：数学推理得分做到84%，错误自我拦截保持强检出，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "数学推理得分84%",
+        [
+          "84%"
+        ],
+        "cyan"
+      ],
+      [
+        "错误自我拦截强检出",
+        [
+          "强检出"
+        ],
+        "lime"
+      ],
+      [
+        "训练成本增量明显改善",
+        [
+          "训练成本"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "只能靠猛堆预训练参数",
+    "new_thesis_line1": "回答前打草稿验算",
+    "new_thesis_accent": "小模型也能解大难题",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是只能靠猛堆预训练参数，而是回答前打草稿验算，小模型也能解大难题。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再只能靠猛堆预",
+        [
+          "只能靠猛"
+        ],
+        "orange"
+      ],
+      [
+        "小模型也能解大难题",
+        [
+          "小模型也"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 推理范式科普",
+    "line1_accent": "慢思考",
+    "line1_rest": "爆发",
+    "line2_prefix": "不堆参数",
+    "line2_accent": "怎么变更强？",
+    "sub_prefix": "拆解",
+    "sub_accent": "测试时计算",
+    "sub_suffix": "：难题解出率暴涨 2.6 倍",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "单路直觉",
+      "错一步全偏",
+      "无法回溯",
+      "难题翻车"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "慢思考引擎 · 新范式",
+    "right_inputs": [
+      "候选推理树展开",
+      "过程奖励打分剪枝"
+    ],
+    "right_core": "慢思考引",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "复杂题正确率飙升",
+    "chips": [
+      [
+        "解出",
+        "84%"
+      ],
+      [
+        "提升",
+        "2.6x"
+      ],
+      [
+        "自动",
+        "回溯"
+      ]
+    ]
+  }
+}

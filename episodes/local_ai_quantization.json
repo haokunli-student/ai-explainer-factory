@@ -1,0 +1,130 @@
+{
+  "slug": "local_ai_quantization",
+  "title": "消费级显卡跑 30B 本地大模型：量化压缩如何省下 70% 显存？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 本地AI科普",
+    "title_line1": "30B 本地大模型",
+    "title_line2_prefix": "怎么塞进",
+    "title_line2_accent": "普通显卡？",
+    "tags": ["Muse 1.5 · 30B", "Qwen4 · 3B激活", "INT4 量化", "端侧部署"],
+    "winner_badge": "HOT",
+    "winner_label": "量化压缩",
+    "narration": "十二月开源圈又火了一个趋势：三十B本地大模型，居然开始直接塞进普通消费级显卡了。",
+    "captions": [
+      ["12月开源圈再出新趋势", ["新趋势"], "cyan"],
+      ["30B本地大模型", ["30B本地"], "cyan"],
+      ["居然能直接塞进", ["直接塞进"], "lime"],
+      ["普通消费级显卡", ["消费级显卡"], "lime"]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 全精度塞不下",
+    "title_prefix": "60GB 权重，",
+    "title_accent": "显存直接卡死",
+    "input_tag": "GPU",
+    "input_text": "“16GB 显卡强行加载 30B 原版？”",
+    "funnel_top": "FP16 全精度 30B (~60GB)",
+    "funnel_neck": "16GB 消费级显存上限",
+    "lost_tags": ["直接爆显存", "加载卡死"],
+    "meter_label": "显存占用",
+    "warn_badge": "⚠ 空间爆满",
+    "bottom_left": "全精度体积过大 · 带宽瓶颈",
+    "bottom_right": "普通电脑根本跑不动",
+    "narration": "原版三十B权重高达六十GB，可普通消费级显卡只有十六GB显存，就像把卡车强行塞进窄漏斗，一启动就直接爆显存卡死。",
+    "captions": [
+      ["原版30B权重高达60GB", ["60GB"], "orange"],
+      ["普通显卡只有16GB显存", ["16GB显存"], "orange"],
+      ["像把卡车塞进窄漏斗", ["窄漏斗"], "orange"],
+      ["一启动直接爆显存卡死", ["爆显存"], "orange"]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · 三层量化压缩",
+    "title_prefix": "三层瘦身：",
+    "title_accent": "精度几乎不掉",
+    "input_text": "FP16 原始权重",
+    "core_label": "量化引擎",
+    "core_sub": "LAYERED COMPACT",
+    "layers": ["INT4 权重量化", "KV 缓存压缩", "算子分层卸载"],
+    "output_label": "16GB 显存流畅跑",
+    "stat_label": "模型体积压缩",
+    "stat_from": "60GB",
+    "stat_num_from": 60,
+    "stat_num_to": 16,
+    "stat_unit": "GB",
+    "stat_note": "· 省下 73%",
+    "narration": "靠的是三层量化压缩：先用INT4把权重量化瘦身，再压缩KV缓存，最后把冷门算子分层卸载，六十GB直接压到十六GB流畅跑。",
+    "captions": [
+      ["靠的是三层量化压缩", ["三层量化"], "cyan"],
+      ["INT4先把权重瘦身", ["INT4"], "cyan"],
+      ["再压KV缓存与分层卸载", ["分层卸载"], "lime"],
+      ["60GB直压16GB流畅跑", ["16GB"], "lime"]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "压缩后",
+    "title_accent": "占比与保留率",
+    "cards": [
+      {"title": "显存占用节省", "badge": "省 73%", "old_label": "原版", "old_val": "原 FP16 60GB", "new_label": "量化", "new_val": "仅约 16GB", "old_scale": 1.0, "new_scale": 0.27, "gauge_pct": 73},
+      {"title": "核心精度保留", "badge": "98%", "old_label": "原版", "old_val": "基准 100%", "new_label": "量化", "new_val": "几乎无感", "old_scale": 1.0, "new_scale": 0.98, "gauge_pct": 98},
+      {"title": "本地生成速度", "badge": "提速", "old_label": "原版", "old_val": "频繁换页卡顿", "new_label": "量化", "new_val": "实时流畅吐字", "old_scale": 0.35, "new_scale": 0.90, "gauge_pct": 88}
+    ],
+    "banner_title": "端侧本地 AI 门槛大幅下降",
+    "banner_sub": "断网私密也能跑 · 消费级显卡也能上车",
+    "banner_val": "省 73%",
+    "narration": "看这组百分比：显存占用直接省下百分之七十三，核心精度保留百分之九十八，本地生成速度大幅提升，普通显卡也能私密跑大模型。",
+    "captions": [
+      ["显存占用直接省下73%", ["73%"], "cyan"],
+      ["核心精度保留高达98%", ["98%"], "lime"],
+      ["本地生成速度大幅提升", ["大幅提升"], "cyan"],
+      ["普通显卡也能私密跑", ["私密跑"], "lime"]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "只能苦等云端大显卡",
+    "new_thesis_line1": "本地私密跑",
+    "new_thesis_accent": "普通电脑也能上车",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "未来大模型不再只属于云端机房，而是装进你的本地电脑随时私密调用。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      ["不再只属于云端机房", ["云端机房"], "orange"],
+      ["装进本地电脑私密调用", ["私密调用"], "lime"],
+      ["关注我", ["关注我"], "cyan"],
+      ["带你拆解更多硬核AI", ["硬核AI"], "lime"]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 硬核AI科普",
+    "line1_accent": "30B",
+    "line1_rest": "大模型",
+    "line2_prefix": "怎么塞进",
+    "line2_accent": "普通显卡？",
+    "sub_prefix": "揭秘 ",
+    "sub_accent": "INT4 量化压缩",
+    "sub_suffix": "：省下 73% 显存",
+    "left_title": "全精度原版 · 塞不下",
+    "left_nodes": ["FP16 权重", "60GB 体积", "显存上限", "直接卡死"],
+    "left_pill": "体积大 · 爆显存",
+    "right_title": "三层量化 · 极速瘦身",
+    "right_inputs": ["INT4 量化", "缓存压缩"],
+    "right_core": "量化引擎",
+    "right_core_sub": "LOCAL READY",
+    "right_pill": "仅 16GB · 流畅跑",
+    "chips": [
+      ["30B", "本地跑"],
+      ["显存", "-73%"],
+      ["精度", "98%"]
+    ]
+  }
+}

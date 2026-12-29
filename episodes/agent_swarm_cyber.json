@@ -1,0 +1,129 @@
+{
+  "slug": "agent_swarm_cyber",
+  "title": "AI Agent 后台蜂群与自主安全防御：GPT-6.2 Cyber",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "amber_forge",
+  "bg_motion": "radial_breathe",
+  "caption_style": "zoom_punch",
+  "s01": {
+    "variant": "radar",
+    "badge": "2026.12 · 前沿AI科普",
+    "title_line1": "AI告别单打独斗",
+    "title_line2_prefix": "后台蜂群",
+    "title_line2_accent": "自己修漏洞？",
+    "tags": ["Opus 5.6 · 8.8", "MoE 爆发 · 9.6", "GPT-6.3 · 8.9", "本地 30B · 8.3"],
+    "winner_badge": "HOT",
+    "winner_label": "GPT-6.2 Cyber",
+    "narration": "十二月AI圈迎来新拐点：智能体不再等你提问，而是组成后台蜂群，开始自主挖漏洞、打补丁。",
+    "captions": [
+      ["12月AI圈迎来新拐点", ["新拐点"], "cyan"],
+      ["智能体不再等你提问", ["等你提问"], "cyan"],
+      ["组成后台蜂群自主协作", ["后台蜂群"], "lime"],
+      ["开始自己挖漏洞打补丁", ["挖漏洞"], "lime"]
+    ]
+  },
+  "s02": {
+    "variant": "dense_grid",
+    "badge": "旧模式 · 人工逐行排查",
+    "title_prefix": "漏洞爆发快，",
+    "title_accent": "人手根本不够",
+    "input_tag": "CODE",
+    "input_text": "“十万行代码里哪处藏着后门？”",
+    "meter_label": "排查压力",
+    "warn_badge": "⚠ 响应滞后",
+    "bottom_left": "单线程人工审计",
+    "bottom_right": "高危窗口期拉长",
+    "narration": "以前查漏洞靠工程师一行行翻代码。面对几十万行系统，扫描、复现、修补全靠人手串行，漏洞窗口期根本堵不住。",
+    "captions": [
+      ["以前查漏洞靠人工翻代码", ["人工翻代码"], "orange"],
+      ["面对几十万行庞大系统", ["几十万行"], "orange"],
+      ["扫描复现修补全靠串行", ["全靠串行"], "orange"],
+      ["高危窗口期根本堵不住", ["堵不住"], "orange"]
+    ]
+  },
+  "s03": {
+    "variant": "dual_stream_fusion",
+    "badge": "新范式 · 自主安全蜂群",
+    "title_prefix": "攻防双流：",
+    "title_accent": "全自动闭环",
+    "streams": ["自主漏洞扫描", "补丁验证沙箱"],
+    "output_label": "分钟级自动修复",
+    "input_text": "代码仓库 + 运行日志",
+    "core_label": "安全核心",
+    "core_sub": "AGENT SWARM",
+    "pods": ["模糊测试", "漏洞复现", "日志追踪", "权限审计", "代码修复", "回归测试", "人工签核", "监控告警"],
+    "active_indices": [1, 6],
+    "stat_label": "平均修复耗时",
+    "stat_from": "72h",
+    "stat_num_from": 72,
+    "stat_num_to": 2,
+    "stat_unit": "h",
+    "stat_note": "· 闭环提速",
+    "narration": "而新一代安全智能体把扫描和验证并成双轨。后台蜂群在沙箱里自动复现风险，生成补丁并通过回归测试，把修复从三天压到两小时。",
+    "captions": [
+      ["新一代安全智能体上线", ["安全智能体"], "cyan"],
+      ["扫描和验证并成双轨", ["并成双轨"], "cyan"],
+      ["沙箱里自动复现修补", ["自动复现"], "lime"],
+      ["修复耗时从三天压到两小时", ["两小时"], "lime"]
+    ]
+  },
+  "s04": {
+    "variant": "bar_cards",
+    "badge": "2026.12 攻防效率对比",
+    "title_prefix": "三大环节",
+    "title_accent": "全面提速",
+    "cards": [
+      {"title": "漏洞发现速度", "badge": "提速 10x", "old_label": "人工审计", "old_val": "数天", "new_label": "蜂群扫描", "new_val": "数小时", "old_scale": 0.90, "new_scale": 0.18},
+      {"title": "补丁验证覆盖", "badge": "全自动化", "old_label": "手动复现", "old_val": "覆盖有限", "new_label": "沙箱验证", "new_val": "批量回归", "old_scale": 0.78, "new_scale": 0.94},
+      {"title": "关键上线审批", "badge": "人机协同", "old_label": "纯靠经验", "old_val": "易漏细节", "new_label": "分级签核", "new_val": "稳步落地", "old_scale": 0.70, "new_scale": 0.92}
+    ],
+    "banner_title": "后台蜂群成安全新基建",
+    "banner_sub": "效率飙升的同时，沙箱边界同样关键",
+    "banner_val": "提速 36x",
+    "narration": "看这组效率变化：漏洞发现快了十倍，补丁验证实现批量回归，最终上线保留人工分级签核，把速度和安全同时握在手里。",
+    "captions": [
+      ["漏洞发现速度提升十倍", ["提升十倍"], "cyan"],
+      ["补丁验证实现批量回归", ["批量回归"], "cyan"],
+      ["关键上线保留人工签核", ["人工签核"], "lime"],
+      ["速度与安全同时握在手里", ["同时握在手里"], "lime"]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "靠人工死磕单行代码",
+    "new_thesis_line1": "让智能体蜂群",
+    "new_thesis_accent": "在沙箱里守住防线",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "未来的网络安全，不再只靠人海战术，而是让智能体蜂群在受控沙箱里守住防线。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      ["不再只靠人海战术", ["人海战术"], "orange"],
+      ["让智能体蜂群守住防线", ["智能体蜂群"], "lime"],
+      ["关注我", ["关注我"], "cyan"],
+      ["带你拆解更多硬核AI", ["硬核AI"], "lime"]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 硬核AI科普",
+    "line1_accent": "AI蜂群",
+    "line1_rest": "上线",
+    "line2_prefix": "开始自己",
+    "line2_accent": "修漏洞了？",
+    "sub_prefix": "揭秘 ",
+    "sub_accent": "GPT-6.2 Cyber",
+    "sub_suffix": "：自主安全攻防时代",
+    "left_title": "传统模式 · 人工串行",
+    "left_nodes": ["发现告警", "逐行排查", "手动复现", "响应滞后"],
+    "left_pill": "人手紧 · 窗口长",
+    "right_title": "安全蜂群 · 自动闭环",
+    "right_inputs": ["漏洞扫描", "补丁沙箱"],
+    "right_core": "安全核心",
+    "right_core_sub": "AGENT SWARM",
+    "right_pill": "发现即修 · 人工签核",
+    "chips": [
+      ["GPT-6.2", "Cyber"],
+      ["后台", "蜂群"],
+      ["沙箱", "闭环"]
+    ]
+  }
+}

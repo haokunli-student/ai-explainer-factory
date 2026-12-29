@@ -1,0 +1,72 @@
+{
+  "account": {
+    "platform": "weixin-channels",
+    "niche": "AI 硬核科普短视频",
+    "short_title_max_chars": 22,
+    "hook_line_max_chars": 40,
+    "aspect_video": "9:16",
+    "aspect_cover": "3:4",
+    "target_speed": 1.1,
+    "target_duration_sec": [35, 68]
+  },
+  "easel_compliance": {
+    "forbidden_terms": ["horizon"],
+    "absolute_risk_words": [
+      { "word": "最", "suggest": "更/极" },
+      { "word": "全网之最", "suggest": "行业前列" },
+      { "word": "唯一", "suggest": "少见/代表性" },
+      { "word": "第一", "suggest": "领先/头部" },
+      { "word": "顶级", "suggest": "高阶/旗舰" },
+      { "word": "绝对有效", "suggest": "实测有效" },
+      { "word": "没有之一", "suggest": "极具代表性" },
+      { "word": "无人能比", "suggest": "表现突出" },
+      { "word": "根治", "suggest": "显著改善" },
+      { "word": "保证", "suggest": "大概率/实测" }
+    ],
+    "medical_risk_words": ["治愈", "根治", "药效", "处方"]
+  },
+  "easel_seo": {
+    "core_hashtags": ["#AI科普", "#人工智能", "#硬核科技", "#大模型", "#前沿技术"],
+    "search_boost_suffixes": ["原理解析", "一分钟看懂", "实测对比", "底层逻辑"],
+    "rules": {
+      "keyword_front_chars": 12,
+      "require_keyword_in_cover": true,
+      "hashtag_range": [3, 5]
+    }
+  },
+  "vimax_pacing": {
+    "acts": ["s01_hook", "s02_pain", "s03_mech", "s04_compare", "s05_takeaway"],
+    "hook_max_chars": 48,
+    "max_narration_chars_per_scene": 115,
+    "require_distinct_variants": true
+  },
+  "awesome_info_gap": {
+    "angles": [
+      {
+        "id": "paper_decode",
+        "label": "一手论文拆解",
+        "keywords": ["论文", "paper", "arxiv", "原理", "架构", "注意力", "扩散", "量化"],
+        "bonus": 0.45
+      },
+      {
+        "id": "oss_dividend",
+        "label": "海外开源红利",
+        "keywords": ["开源", "本地", "端侧", "消费级", "免费", "部署", "30b"],
+        "bonus": 0.50
+      },
+      {
+        "id": "counter_intuitive",
+        "label": "反常识实测",
+        "keywords": ["提速", "省", "暴降", "不堆参数", "慢思考", "无损", "%", "倍"],
+        "bonus": 0.40
+      }
+    ],
+    "first_hand_sources": [
+      "HuggingFace Daily Papers",
+      "GitHub Trending AI",
+      "Hacker News AI",
+      "Anthropic/OpenAI/DeepMind Engineering Blogs",
+      "Awesome-AI-Sources"
+    ]
+  }
+}

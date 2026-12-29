@@ -1,0 +1,129 @@
+{
+  "slug": "claude_opus56_guardrails",
+  "title": "Claude Opus 5.6 宪法护栏升级：如何防止 AI 闯祸？",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "violet_pulse",
+  "bg_motion": "scanline_sweep",
+  "caption_style": "neon_flip",
+  "s01": {
+    "variant": "orbit_nodes",
+    "badge": "2026.12 · 前沿AI安全科普",
+    "title_line1": "AI能直接改代码",
+    "title_line2_prefix": "如何防止它",
+    "title_line2_accent": "闯大祸？",
+    "tags": ["GPT-6.3 · 8.9", "MoE 爆发 · 9.6", "Agent 蜂群 · 8.7", "本地 30B · 8.3"],
+    "winner_badge": "TOP",
+    "winner_label": "Opus 5.6 护栏",
+    "narration": "十二月AI圈除了拼跑分，Claude Opus 5.6 登顶的同时，却悄悄给大模型装上了一套更硬核的安全刹车。",
+    "captions": [
+      ["12月AI圈除了拼跑分", ["拼跑分"], "cyan"],
+      ["Claude Opus 5.6 登顶", ["Opus 5.6"], "cyan"],
+      ["却悄悄装上更硬核的", ["更硬核"], "lime"],
+      ["大模型「安全刹车」", ["安全刹车"], "lime"]
+    ]
+  },
+  "s02": {
+    "variant": "pipeline_jam",
+    "badge": "旧模式 · 事后关键词拦截",
+    "title_prefix": "危险命令",
+    "title_accent": "先跑后拦？",
+    "input_tag": "AGENT",
+    "input_text": "“帮我清理多余文件并提交代码”",
+    "pipeline_steps": ["收到指令", "直接执行", "关键词查", "发现晚了"],
+    "lost_tags": ["误删难回滚", "越权已发生"],
+    "meter_label": "失控风险",
+    "warn_badge": "⚠ 事后补救",
+    "bottom_left": "能读写文件 · 能跑终端",
+    "bottom_right": "传统过滤根本来不及",
+    "narration": "现在的AI早就不只是聊天，它能直接读写文件、跑终端命令。如果只靠传统事后关键词拦截，删库或越权操作往往已经执行完了。",
+    "captions": [
+      ["现在的AI不只是聊天", ["不只是聊天"], "orange"],
+      ["能读写文件跑终端命令", ["跑终端命令"], "orange"],
+      ["只靠传统事后关键词拦截", ["事后关键词"], "orange"],
+      ["删库越权往往已执行完", ["已执行完"], "orange"]
+    ]
+  },
+  "s03": {
+    "variant": "router_pods",
+    "badge": "新防线 · 内置宪法护栏",
+    "title_prefix": "高危动作前：",
+    "title_accent": "前置刹车",
+    "input_text": "rm -rf / 高风险终端指令",
+    "core_label": "宪法护栏",
+    "core_sub": "PRE-ACTION CHECK",
+    "pods": ["普通问答", "意图审查", "代码补全", "文档摘要", "翻译润色", "格式整理", "人工确认", "日志记录"],
+    "active_indices": [1, 6],
+    "stat_label": "高危拦截率",
+    "stat_from": "42%",
+    "stat_num_from": 42,
+    "stat_num_to": 99,
+    "stat_unit": "%",
+    "stat_note": "· 执行前急刹",
+    "narration": "Opus 5.6 升级了内置宪法护栏。每次高风险动作前，核心先做意图评估，触发危险阈值立刻暂停并请求人类确认，甚至主动上报异常指令。",
+    "captions": [
+      ["Opus 5.6 升级宪法护栏", ["宪法护栏"], "cyan"],
+      ["高危动作前先做意图评估", ["意图评估"], "cyan"],
+      ["触发阈值立刻暂停等确认", ["暂停等确认"], "lime"],
+      ["甚至主动上报异常指令", ["异常指令"], "lime"]
+    ]
+  },
+  "s04": {
+    "variant": "split_metrics",
+    "badge": "2026.12 三道安全防线",
+    "title_prefix": "三大护栏",
+    "title_accent": "全面升级",
+    "cards": [
+      {"title": "风险识别时机", "badge": "前置介入", "old_label": "旧过滤", "old_val": "事后查词", "new_label": "新护栏", "new_val": "执行前审查", "old_scale": 0.90, "new_scale": 0.25},
+      {"title": "破坏性操作", "badge": "强制闸门", "old_label": "旧模式", "old_val": "自动执行", "new_label": "新模式", "new_val": "人工二次确认", "old_scale": 0.85, "new_scale": 0.22},
+      {"title": "异常失控行为", "badge": "主动报告", "old_label": "旧机制", "old_val": "静默失败", "new_label": "新机制", "new_val": "实时异常上报", "old_scale": 0.88, "new_scale": 0.20}
+    ],
+    "banner_title": "AI 进生产环境的必修课",
+    "banner_sub": "上限决定惊艳，下限决定敢不敢用",
+    "banner_val": "稳如磐石",
+    "narration": "三大防线全面升级：从被动敏感词过滤进化成前置意图审查，破坏性操作强制人类二次确认，遇到越狱或失控行为直接触发异常上报。",
+    "captions": [
+      ["三大防线全面升级", ["全面升级"], "cyan"],
+      ["从被动过滤变前置审查", ["前置审查"], "cyan"],
+      ["破坏操作强制人工确认", ["人工确认"], "lime"],
+      ["越狱失控直接异常上报", ["异常上报"], "lime"]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "只拼跑分上限有多高",
+    "new_thesis_line1": "更拼安全",
+    "new_thesis_accent": "下限有多稳",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "真正能进生产环境的AI，不只拼上限有多高，更拼下限有多稳。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      ["真正进生产环境的AI", ["生产环境"], "cyan"],
+      ["不只拼上限有多高", ["上限有多高"], "orange"],
+      ["更拼安全下限有多稳", ["下限有多稳"], "lime"],
+      ["关注我解锁更多硬核AI", ["硬核AI"], "lime"]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 硬核AI科普",
+    "line1_accent": "AI能",
+    "line1_rest": "直接改代码",
+    "line2_prefix": "如何防止",
+    "line2_accent": "它闯祸？",
+    "sub_prefix": "揭秘 ",
+    "sub_accent": "Claude Opus 5.6",
+    "sub_suffix": "：宪法护栏升级",
+    "left_title": "传统过滤 · 事后补救",
+    "left_nodes": ["收到指令", "直接执行", "关键词查", "已闯大祸"],
+    "left_pill": "反应慢 · 易误删",
+    "right_title": "宪法护栏 · 前置刹车",
+    "right_inputs": ["动作意图", "风险阈值"],
+    "right_core": "宪法护栏",
+    "right_core_sub": "PRE-ACTION CHECK",
+    "right_pill": "先审再跑 · 人工确认",
+    "chips": [
+      ["Opus", "5.6"],
+      ["意图", "审查"],
+      ["异常", "上报"]
+    ]
+  }
+}

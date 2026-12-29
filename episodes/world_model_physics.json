@@ -1,0 +1,328 @@
+{
+  "slug": "world_model_physics",
+  "title": "AI 开始懂重力与因果？一分钟看懂世界模型底层原理",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 前沿科学科普",
+    "title_line1": "AI 不只画画面",
+    "title_line2_prefix": "开始学会",
+    "title_line2_accent": "推演物理？",
+    "tags": [
+      "世界模型",
+      "潜空间模拟",
+      "因果预测",
+      "具身智能"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "世界模型",
+    "narration": "最近AI圈又刷屏一个硬核概念：世界模型。不用死堆算力，居然能做到预测准度 91%，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏世界模型",
+        [
+          "世界模型"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现预测准度 91%",
+        [
+          "预测准度 9"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "只记像素，",
+    "title_accent": "根本不懂因果规律",
+    "input_tag": "SIM",
+    "input_text": "“杯子掉到地上为什么会碎，而不是飘起来？”",
+    "funnel_top": "像素表层概率拼贴",
+    "funnel_neck": "缺少内部物理状态",
+    "lost_tags": [
+      "重力失效",
+      "碰撞穿帮"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "只模仿长什么样",
+    "bottom_right": "不会推演下一步发生什么",
+    "narration": "先看旧方案卡在哪：像素表层概率拼贴，一遇到缺少内部物理状态，直接导致重力失效，速度和成本根本压不住。",
+    "captions": [
+      [
+        "像素表层概率拼贴",
+        [
+          "像素表层"
+        ],
+        "orange"
+      ],
+      [
+        "撞上缺少内部物理状态",
+        [
+          "缺少内部"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致重力失效",
+        [
+          "重力失效"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · 世界模型",
+    "title_prefix": "潜空间沙盘：",
+    "title_accent": "先在脑海里预演",
+    "streams": [
+      "当前状态编码",
+      "动作因果推演"
+    ],
+    "output_label": "提前预演未来轨迹",
+    "input_text": "原始输入任务",
+    "core_label": "世界模型",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "抽象状态压缩",
+      "潜空间动力学",
+      "未来帧解码"
+    ],
+    "pods": [
+      "视觉感知",
+      "状态压缩",
+      "物理引擎",
+      "重力约束",
+      "动作注入",
+      "碰撞推演",
+      "风险预判",
+      "决策输出"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "物理预测准度",
+    "stat_from": "46%",
+    "stat_num_from": 46,
+    "stat_num_to": 91,
+    "stat_unit": "%",
+    "stat_note": "· 大幅跃迁",
+    "narration": "世界模型的巧妙之处在于三步：抽象状态压缩，再做潜空间动力学，最后未来帧解码，直接跑出提前预演未来轨迹。",
+    "captions": [
+      [
+        "第一步：抽象状态压缩",
+        [
+          "抽象状态"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：潜空间动力学",
+        [
+          "潜空间动"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：未来帧解码",
+        [
+          "未来帧解"
+        ],
+        "lime"
+      ],
+      [
+        "达成提前预演未来轨迹",
+        [
+          "提前预演"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "因果推演准度",
+        "badge": "91%",
+        "old_label": "像素",
+        "old_val": "约 46%",
+        "new_label": "世界",
+        "new_val": "高达 91%",
+        "old_scale": 0.46,
+        "new_scale": 0.91,
+        "gauge_pct": 91
+      },
+      {
+        "title": "规划安全余量",
+        "badge": "高安全",
+        "old_label": "试错",
+        "old_val": "真机硬撞",
+        "new_label": "世界",
+        "new_val": "先模拟后动",
+        "old_scale": 0.32,
+        "new_scale": 0.93,
+        "gauge_pct": 93
+      },
+      {
+        "title": "计算压缩倍率",
+        "badge": "极轻量",
+        "old_label": "像素",
+        "old_val": "逐点计算",
+        "new_label": "潜空",
+        "new_val": "抽象推演",
+        "old_scale": 0.92,
+        "new_scale": 0.28,
+        "gauge_pct": 85
+      }
+    ],
+    "banner_title": "给 AI 装上脑内物理沙盘",
+    "banner_sub": "自动驾驶与机器人的下一块拼图",
+    "banner_val": "91%",
+    "narration": "看这三组关键指标：因果推演准度做到91%，规划安全余量保持高安全，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "因果推演准度91%",
+        [
+          "91%"
+        ],
+        "cyan"
+      ],
+      [
+        "规划安全余量高安全",
+        [
+          "高安全"
+        ],
+        "lime"
+      ],
+      [
+        "计算压缩倍率明显改善",
+        [
+          "计算压缩"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "只在像素表面做填空题",
+    "new_thesis_line1": "在潜空间预演未来",
+    "new_thesis_accent": "真正学会理解因果",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是只在像素表面做填空题，而是在潜空间预演未来，真正学会理解因果。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再只在像素表面",
+        [
+          "只在像素"
+        ],
+        "orange"
+      ],
+      [
+        "真正学会理解因果",
+        [
+          "真正学会"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 前沿科学科普",
+    "line1_accent": "世界模型",
+    "line1_rest": "",
+    "line2_prefix": "AI 终于懂",
+    "line2_accent": "物理因果了？",
+    "sub_prefix": "拆解",
+    "sub_accent": "潜空间沙盘",
+    "sub_suffix": "：预测准度达 91%",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "像素拼贴",
+      "不懂重力",
+      "动作乱猜",
+      "容易穿帮"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "世界模型 · 新范式",
+    "right_inputs": [
+      "当前状态编码",
+      "动作因果推演"
+    ],
+    "right_core": "世界模型",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "提前预演未来轨迹",
+    "chips": [
+      [
+        "准度",
+        "91%"
+      ],
+      [
+        "潜空间",
+        "沙盘"
+      ],
+      [
+        "具身",
+        "智能"
+      ]
+    ]
+  }
+}

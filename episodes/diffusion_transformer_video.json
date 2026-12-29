@@ -1,0 +1,328 @@
+{
+  "slug": "diffusion_transformer_video",
+  "title": "视频生成为什么突然连贯了？拆解 DiT 扩散架构",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 视频生成科普",
+    "title_line1": "AI 生成视频",
+    "title_line2_prefix": "凭什么不再",
+    "title_line2_accent": "画面崩坏？",
+    "tags": [
+      "DiT 架构",
+      "时空补丁",
+      "统一 Token",
+      "长镜头一致"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "DiT 扩散",
+    "narration": "最近AI圈又刷屏一个硬核概念：DiT架构。不用死堆算力，居然能做到一致性 94%，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏DiT架构",
+        [
+          "DiT架构"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现一致性 94%",
+        [
+          "一致性 94"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "逐帧乱猜，",
+    "title_accent": "三秒后人物就变脸",
+    "input_tag": "VID",
+    "input_text": "“为什么老模型生成视频像闪烁幻灯片？”",
+    "funnel_top": "局部卷积视野受限",
+    "funnel_neck": "前后帧缺乏全局联系",
+    "lost_tags": [
+      "人物变形",
+      "物理穿模"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "只顾眼前一帧 · 忘了上一秒",
+    "bottom_right": "长镜头连贯性极差",
+    "narration": "先看旧方案卡在哪：局部卷积视野受限，一遇到前后帧缺乏全局联系，直接导致人物变形，速度和成本根本压不住。",
+    "captions": [
+      [
+        "局部卷积视野受限",
+        [
+          "局部卷积"
+        ],
+        "orange"
+      ],
+      [
+        "撞上前后帧缺乏全局联系",
+        [
+          "前后帧缺"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致人物变形",
+        [
+          "人物变形"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · DiT 扩散",
+    "title_prefix": "时空统一：",
+    "title_accent": "把视频切成积木块",
+    "streams": [
+      "空间补丁编码",
+      "时间轴全局对齐"
+    ],
+    "output_label": "连贯度高达 94%",
+    "input_text": "原始输入任务",
+    "core_label": "DiT",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "视频切分时空块",
+      "文字+画面同空间",
+      "全局去噪成片"
+    ],
+    "pods": [
+      "画面分块",
+      "时间位置",
+      "文字指令",
+      "联合注意",
+      "去噪迭代",
+      "光影一致",
+      "运动平滑",
+      "高清成片"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "跨帧一致评分",
+    "stat_from": "51%",
+    "stat_num_from": 51,
+    "stat_num_to": 94,
+    "stat_unit": "%",
+    "stat_note": "· 质变飞跃",
+    "narration": "DiT 扩散的巧妙之处在于三步：视频切分时空块，再做文字+画面同空间，最后全局去噪成片，直接跑出连贯度高达 94%。",
+    "captions": [
+      [
+        "第一步：视频切分时空块",
+        [
+          "视频切分"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：文字+画面同空间",
+        [
+          "文字+画"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：全局去噪成片",
+        [
+          "全局去噪"
+        ],
+        "lime"
+      ],
+      [
+        "达成连贯度高达 94%",
+        [
+          "连贯度高"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "角色一致性",
+        "badge": "94%",
+        "old_label": "旧版",
+        "old_val": "易变脸",
+        "new_label": "DiT",
+        "new_val": "全程稳",
+        "old_scale": 0.51,
+        "new_scale": 0.94,
+        "gauge_pct": 94
+      },
+      {
+        "title": "物理运动自然",
+        "badge": "提升",
+        "old_label": "旧版",
+        "old_val": "易穿模",
+        "new_label": "DiT",
+        "new_val": "顺滑连贯",
+        "old_scale": 0.44,
+        "new_scale": 0.89,
+        "gauge_pct": 89
+      },
+      {
+        "title": "算力扩展效率",
+        "badge": "高扩展",
+        "old_label": "UNet",
+        "old_val": "触及天花板",
+        "new_label": "DiT",
+        "new_val": "规模持续涨",
+        "old_scale": 0.48,
+        "new_scale": 0.92,
+        "gauge_pct": 92
+      }
+    ],
+    "banner_title": "像拼乐高一样统一理解时间与空间",
+    "banner_sub": "DiT 成为下一代视频生成基石",
+    "banner_val": "94%",
+    "narration": "看这三组关键指标：角色一致性做到94%，物理运动自然保持提升，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "角色一致性94%",
+        [
+          "94%"
+        ],
+        "cyan"
+      ],
+      [
+        "物理运动自然提升",
+        [
+          "提升"
+        ],
+        "lime"
+      ],
+      [
+        "算力扩展效率明显改善",
+        [
+          "算力扩展"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "靠卷积一帧一帧硬拼",
+    "new_thesis_line1": "时空统一切块去噪",
+    "new_thesis_accent": "长镜头丝滑不崩坏",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是靠卷积一帧一帧硬拼，而是时空统一切块去噪，长镜头丝滑不崩坏。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再靠卷积一帧一",
+        [
+          "靠卷积一"
+        ],
+        "orange"
+      ],
+      [
+        "长镜头丝滑不崩坏",
+        [
+          "长镜头丝"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 视频生成科普",
+    "line1_accent": "DiT",
+    "line1_rest": "破局",
+    "line2_prefix": "AI 视频怎么",
+    "line2_accent": "不崩坏？",
+    "sub_prefix": "揭秘",
+    "sub_accent": "Diffusion Transformer",
+    "sub_suffix": "：连贯度飙至 94%",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "卷积视野小",
+      "前后帧失联",
+      "人物乱变脸",
+      "物理穿模"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "DiT 扩散 · 新范式",
+    "right_inputs": [
+      "空间补丁编码",
+      "时间轴全局对齐"
+    ],
+    "right_core": "DiT",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "连贯度高达 94%",
+    "chips": [
+      [
+        "一致",
+        "94%"
+      ],
+      [
+        "时空",
+        "分块"
+      ],
+      [
+        "全局",
+        "对齐"
+      ]
+    ]
+  }
+}

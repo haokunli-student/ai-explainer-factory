@@ -1,0 +1,329 @@
+{
+  "slug": "mcp_agent_protocol_gap",
+  "title": "MCP 协议凭什么统一 AI 工具接口？一条标准接管全网软件",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+8%",
+  "theme": "auto",
+  "bg_motion": "auto",
+  "caption_style": "auto",
+  "cover_style": "auto",
+  "s01": {
+    "variant": "auto",
+    "badge": "2026.12 · 开源协议拆解",
+    "title_line1": "AI 接工具太乱",
+    "title_line2_prefix": "MCP 怎么",
+    "title_line2_accent": "一条标准全打通？",
+    "tags": [
+      "MCP 协议",
+      "开源红利",
+      "即插即用",
+      "Agent 生态"
+    ],
+    "winner_badge": "HOT",
+    "winner_label": "MCP 协议",
+    "narration": "最近AI圈又刷屏一个硬核概念：MCP协议。不用死堆算力，居然能做到开发省 80%，今天一分钟拆解它的底层原理。",
+    "captions": [
+      [
+        "最近AI圈刷屏MCP协议",
+        [
+          "MCP协议"
+        ],
+        "cyan"
+      ],
+      [
+        "不用盲目死堆算力",
+        [
+          "死堆算力"
+        ],
+        "cyan"
+      ],
+      [
+        "直接实现开发省 80%",
+        [
+          "开发省 80"
+        ],
+        "lime"
+      ],
+      [
+        "一分钟拆解底层原理",
+        [
+          "底层原理"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s02": {
+    "variant": "auto",
+    "badge": "旧瓶颈 · 传统方案痛点",
+    "title_prefix": "M×N 胶水代码，",
+    "title_accent": "换个模型就得重写",
+    "input_tag": "DEV",
+    "input_text": "“5 个模型接 10 个软件，要维护 50 套接口？”",
+    "funnel_top": "私有接口反复适配",
+    "funnel_neck": "跨工具调用门槛极高",
+    "lost_tags": [
+      "重复造轮子",
+      "生态割裂"
+    ],
+    "meter_label": "系统压力",
+    "warn_badge": "⚠ 瓶颈凸显",
+    "bottom_left": "每加一个插件全线返工",
+    "bottom_right": "维护成本指数爆炸",
+    "narration": "先看旧方案卡在哪：私有接口反复适配，一遇到跨工具调用门槛极高，直接导致重复造轮子，速度和成本根本压不住。",
+    "captions": [
+      [
+        "私有接口反复适配",
+        [
+          "私有接口"
+        ],
+        "orange"
+      ],
+      [
+        "撞上跨工具调用门槛极高",
+        [
+          "跨工具调"
+        ],
+        "orange"
+      ],
+      [
+        "直接导致重复造轮子",
+        [
+          "重复造轮子"
+        ],
+        "orange"
+      ],
+      [
+        "速度成本根本压不住",
+        [
+          "压不住"
+        ],
+        "orange"
+      ]
+    ]
+  },
+  "s03": {
+    "variant": "auto",
+    "badge": "新魔法 · MCP 协议",
+    "title_prefix": "统一插座：",
+    "title_accent": "一次开发全模型通用",
+    "streams": [
+      "统一 JSON-RPC 通道",
+      "动态工具能力发现"
+    ],
+    "output_label": "开发量直降 80%",
+    "input_text": "原始输入任务",
+    "core_label": "MCP",
+    "core_sub": "CORE ENGINE",
+    "layers": [
+      "客户端标准握手",
+      "工具列表自动暴露",
+      "沙箱安全调用"
+    ],
+    "pods": [
+      "统一协议",
+      "能力清单",
+      "权限确认",
+      "本地文件",
+      "数据库查",
+      "代码仓库",
+      "浏览器控",
+      "即插即用"
+    ],
+    "active_indices": [
+      1,
+      5
+    ],
+    "stat_label": "接口适配工作量",
+    "stat_from": "100%",
+    "stat_num_from": 100,
+    "stat_num_to": 20,
+    "stat_unit": "%",
+    "stat_note": "· 省下 80%",
+    "narration": "MCP 协议的巧妙之处在于三步：客户端标准握手，再做工具列表自动暴露，最后沙箱安全调用，直接跑出开发量直降 80%。",
+    "captions": [
+      [
+        "第一步：客户端标准握手",
+        [
+          "客户端标"
+        ],
+        "cyan"
+      ],
+      [
+        "第二步：工具列表自动暴露",
+        [
+          "工具列表"
+        ],
+        "cyan"
+      ],
+      [
+        "最后：沙箱安全调用",
+        [
+          "沙箱安全"
+        ],
+        "lime"
+      ],
+      [
+        "达成开发量直降 80%",
+        [
+          "开发量直"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s04": {
+    "variant": "auto",
+    "badge": "2026.12 实测对比",
+    "title_prefix": "核心指标",
+    "title_accent": "全面对比",
+    "cards": [
+      {
+        "title": "适配开发量",
+        "badge": "省 80%",
+        "old_label": "私有",
+        "old_val": "M×N 套",
+        "new_label": "MCP",
+        "new_val": "M+N 套",
+        "old_scale": 1.0,
+        "new_scale": 0.22,
+        "gauge_pct": 80
+      },
+      {
+        "title": "工具复用率",
+        "badge": "95%",
+        "old_label": "私有",
+        "old_val": "绑定单模型",
+        "new_label": "MCP",
+        "new_val": "全平台通用",
+        "old_scale": 0.3,
+        "new_scale": 0.95,
+        "gauge_pct": 95
+      },
+      {
+        "title": "开源插件数",
+        "badge": "爆发",
+        "old_label": "私有",
+        "old_val": "各自为战",
+        "new_label": "MCP",
+        "new_val": "社区共享",
+        "old_scale": 0.28,
+        "new_scale": 0.92,
+        "gauge_pct": 90
+      }
+    ],
+    "banner_title": "AI 时代的 USB-C 通用接口",
+    "banner_sub": "写一次插件 · 所有 Agent 都能用",
+    "banner_val": "省 80%",
+    "narration": "看这三组关键指标：适配开发量做到省 80%，工具复用率保持95%，整体门槛被彻底打下来了。",
+    "captions": [
+      [
+        "适配开发量省 80%",
+        [
+          "省 80%"
+        ],
+        "cyan"
+      ],
+      [
+        "工具复用率95%",
+        [
+          "95%"
+        ],
+        "lime"
+      ],
+      [
+        "开源插件数明显改善",
+        [
+          "开源插件"
+        ],
+        "cyan"
+      ],
+      [
+        "整体门槛彻底打下来",
+        [
+          "打下来"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "s05": {
+    "variant": "auto",
+    "badge": "2026.12 · 科普总结",
+    "old_thesis": "每个软件单独写私有胶水代码",
+    "new_thesis_line1": "一套 MCP 开源标准",
+    "new_thesis_accent": "即插即用接管全网工具",
+    "cta": "关注我 · 解锁更多硬核 AI",
+    "narration": "以后不再是每个软件单独写私有胶水代码，而是一套 MCP 开源标准，即插即用接管全网工具。关注我，带你拆解更多硬核AI。",
+    "captions": [
+      [
+        "不再每个软件单独",
+        [
+          "每个软件"
+        ],
+        "orange"
+      ],
+      [
+        "即插即用接管全网工具",
+        [
+          "即插即用"
+        ],
+        "lime"
+      ],
+      [
+        "关注我",
+        [
+          "关注我"
+        ],
+        "cyan"
+      ],
+      [
+        "带你拆解更多硬核AI",
+        [
+          "硬核AI"
+        ],
+        "lime"
+      ]
+    ]
+  },
+  "cover_3x4": {
+    "badge": "2026.12 · 开源协议拆解",
+    "line1_accent": "MCP",
+    "line1_rest": "统一",
+    "line2_prefix": "怎么省下",
+    "line2_accent": "80%开发？",
+    "sub_prefix": "拆解",
+    "sub_accent": "MCP 协议",
+    "sub_suffix": "：AI 时代的 USB-C",
+    "left_title": "旧方案 · 瓶颈明显",
+    "left_nodes": [
+      "私有接口多",
+      "换模型重写",
+      "生态割裂",
+      "维护爆炸"
+    ],
+    "left_pill": "成本高 · 效率低",
+    "right_title": "MCP 协议 · 新范式",
+    "right_inputs": [
+      "统一 JSON-RPC 通道",
+      "动态工具能力发现"
+    ],
+    "right_core": "MCP",
+    "right_core_sub": "NEW PARADIGM",
+    "right_pill": "开发量直降 80%",
+    "chips": [
+      [
+        "开发",
+        "-80%"
+      ],
+      [
+        "复用",
+        "95%"
+      ],
+      [
+        "开源",
+        "标准"
+      ]
+    ]
+  }
+}
