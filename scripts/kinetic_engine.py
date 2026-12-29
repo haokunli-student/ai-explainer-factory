@@ -494,6 +494,8 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     v5 = str(s5.get("variant") or "orbital_thesis")
     bg_motion = str(ep.get("bg_motion") or "grid_drift")
     caption_style = str(ep.get("caption_style") or "spring_pop")
+    rhythm_skin = str(ep.get("rhythm_skin") or "minimal_hairline")
+    frame_style = str(ep.get("frame_style") or "editorial_left")
 
     canvas_anims = ep.get("canvas_anims") if isinstance(ep.get("canvas_anims"), dict) else {}
     anti_scenes = (ep.get("anti_homogenization_plan") or {}).get("scenes") or []
@@ -564,6 +566,8 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         "transitions": transitions,
         "bg_motion": bg_motion,
         "caption_style": caption_style,
+        "rhythm_skin": rhythm_skin,
+        "frame_style": frame_style,
     }, ensure_ascii=False)
 
     s1_wave_labels_html = ""
@@ -621,11 +625,48 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         "tl.fromTo('#bg-grid', { x: 0, y: 0 }, { x: -60, y: -120, duration: TOTAL, ease: 'none' }, 0);",
     )
 
+    bg_texture_css_map = {
+        "radial_breathe": (
+            f"background-image: radial-gradient(rgba({pr_rgb},0.16) 1.6px, transparent 1.6px);\n"
+            "      background-size: 46px 46px;"
+        ),
+        "scanline_sweep": (
+            f"background-image: repeating-linear-gradient(0deg, rgba({pr_rgb},0.07) 0px, rgba({pr_rgb},0.07) 1px, transparent 1px, transparent 22px);"
+        ),
+        "cyber_hex_drift": (
+            f"background-image: repeating-linear-gradient(30deg, rgba({pr_rgb},0.06) 0px, rgba({pr_rgb},0.06) 1px, transparent 1px, transparent 54px),\n"
+            f"        repeating-linear-gradient(-30deg, rgba({sr_rgb},0.05) 0px, rgba({sr_rgb},0.05) 1px, transparent 1px, transparent 54px);"
+        ),
+        "aurora_waves": "background-image: none; opacity: 0.0;",
+        "starfield_parallax": (
+            f"background-image: radial-gradient(rgba({sr_rgb},0.22) 1.3px, transparent 1.3px), radial-gradient(rgba({pr_rgb},0.18) 1.2px, transparent 1.2px);\n"
+            "      background-size: 118px 118px, 79px 79px;\n"
+            "      background-position: 0 0, 38px 52px;"
+        ),
+    }
+    bg_texture_css = bg_texture_css_map.get(
+        bg_motion,
+        f"background-image: linear-gradient(rgba({pr_rgb},0.08) 1px, transparent 1px), linear-gradient(90deg, rgba({pr_rgb},0.08) 1px, transparent 1px);\n      background-size: 60px 60px;",
+    )
+
+    frame_css_extra = ""
+    if frame_style == "centered_magazine":
+        frame_css_extra = """
+    .act-kicker { left: 0; right: 0; justify-content: center; letter-spacing: 0.16em; }
+    .act-kicker::before { display: none; }
+    .act-title { text-align: center; }"""
+    elif frame_style == "bracket_mono":
+        frame_css_extra = f"""
+    .act-kicker {{ padding: 5px 16px; border-radius: 999px; border: 1px solid rgba({pr_rgb},0.34); background: rgba(4,8,16,0.52); font-size: 22px; }}
+    .act-kicker::before {{ display: none; }}"""
+
+    # Quiet, unobtrusive HUD tag instead of shouting BPM pill
+
     tl_public = {k: v for k, v in timeline.items() if k not in ("bgm_path", "sfx_path", "vo_wav_path")}
     tl_json = json.dumps(tl_public, ensure_ascii=False)
 
     has_bgm = bool(timeline.get("bgm_path"))
-    hud_badge = f"{timeline['bpm']:.0f} BPM · {'AUTO-BGM' if has_bgm else 'BEAT-SYNC'}"
+    hud_badge = f"{timeline['bpm']:.0f} BPM" if has_bgm else "2D"
     bgm_credit = f"{timeline.get('bgm_title', '')} ({timeline.get('bgm_license', '')})" if has_bgm else "NO-BGM PURE SFX"
     if len(bgm_credit) > 34:
         bgm_credit = bgm_credit[:31] + "..."
@@ -672,11 +713,8 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     }}
     #bg-grid {{
       position: absolute; left: -120px; top: -120px; width: 1320px; height: 2160px; z-index: 1;
-      opacity: 0.34; pointer-events: none;
-      background-image:
-        linear-gradient(rgba({pr_rgb},0.11) 1px, transparent 1px),
-        linear-gradient(90deg, rgba({pr_rgb},0.11) 1px, transparent 1px);
-      background-size: 60px 60px;
+      opacity: 0.28; pointer-events: none;
+      {bg_texture_css}
     }}
     #bg-glow {{
       position: absolute; left: -180px; top: 180px; width: 1440px; height: 1440px;
@@ -690,50 +728,47 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     #fx-canvas {{
       position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 6; pointer-events: none;
     }}
-    /* Perimeter-only RGB edge pulse & halo (never covers central text/diagrams) */
+    /* Subtle perimeter accent only (low presence, zero distraction from main content) */
     #rgb-c, #rgb-m {{
       position: absolute; inset: 0; pointer-events: none; z-index: 34; opacity: 0;
     }}
     #rgb-c {{
       box-shadow:
-        inset 16px 0 34px rgba({pr_rgb},0.48),
-        inset -16px 0 34px rgba({sr_rgb},0.42),
-        inset 0 14px 28px rgba({pr_rgb},0.26),
-        inset 0 -22px 44px rgba({sr_rgb},0.34);
+        inset 10px 0 24px rgba({pr_rgb},0.26),
+        inset -10px 0 24px rgba({sr_rgb},0.22);
     }}
     #rgb-m {{
       box-shadow:
-        inset 10px 0 24px rgba({dr_rgb},0.38),
-        inset -10px 0 24px rgba({pr_rgb},0.36),
-        inset 0 -14px 30px rgba({dr_rgb},0.26);
+        inset 6px 0 16px rgba({dr_rgb},0.18),
+        inset -6px 0 16px rgba({pr_rgb},0.18);
     }}
     #kick-flash {{
       position: absolute; inset: 0; z-index: 36; pointer-events: none; opacity: 0;
-      background: radial-gradient(ellipse at 50% 45%, transparent 56%, rgba({sr_rgb},0.22) 82%, rgba({pr_rgb},0.32) 100%);
+      background: radial-gradient(ellipse at 50% 45%, transparent 66%, rgba({sr_rgb},0.10) 88%, rgba({pr_rgb},0.14) 100%);
     }}
     .progress-track {{
-      position: absolute; left: 0; right: 0; top: 0; height: 7px; z-index: 55;
-      background: rgba(255,255,255,0.08);
+      position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 55;
+      background: rgba(255,255,255,0.06);
     }}
     #progress-bar {{
       width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0);
-      background: linear-gradient(90deg, {pri}, {sec}, #FBBF24);
-      box-shadow: 0 0 18px rgba({sr_rgb},0.65);
+      background: linear-gradient(90deg, {pri}, {sec});
+      opacity: 0.72;
     }}
     .hud-tag {{
-      position: absolute; right: 44px; top: 38px; z-index: 45;
-      display: flex; align-items: center; gap: 10px;
-      padding: 7px 16px; border-radius: 999px;
-      background: rgba(4,8,16,0.74); border: 1px solid rgba({pr_rgb},0.42);
-      font-size: 19px; font-weight: 800; letter-spacing: 0.08em; color: #E2E8F0;
+      position: absolute; right: 44px; top: 42px; z-index: 45;
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(4,8,16,0.44); border: 1px solid rgba(148,163,184,0.18);
+      font-size: 16px; font-weight: 700; letter-spacing: 0.08em; color: rgba(203,213,225,0.76);
     }}
     #beat-dot {{
-      width: 10px; height: 10px; border-radius: 50%; background: {sec};
-      box-shadow: 0 0 12px {sec};
+      width: 6px; height: 6px; border-radius: 50%; background: {sec};
+      opacity: 0.65;
     }}
     .hud-left {{
       position: absolute; left: 44px; top: 44px; z-index: 45;
-      font-size: 19px; font-weight: 800; letter-spacing: 0.14em; color: rgba(203,213,225,0.82);
+      font-size: 16px; font-weight: 700; letter-spacing: 0.14em; color: rgba(203,213,225,0.72);
     }}
 
     .act {{
@@ -890,9 +925,10 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     .hl-lime {{ color: {sec}; }}
     .hl-orange {{ color: {dng}; }}
 
-    .hud-corner {{ position: absolute; width: 30px; height: 30px; z-index: 40; opacity: 0.36; pointer-events: none; }}
-    .hc-tl {{ left: 28px; top: 32px; border-left: 2px solid {pri}; border-top: 2px solid {pri}; }}
-    .hc-br {{ right: 28px; bottom: 42px; border-right: 2px solid {sec}; border-bottom: 2px solid {sec}; }}
+    .hud-corner {{ position: absolute; width: 22px; height: 22px; z-index: 40; opacity: 0.18; pointer-events: none; }}
+    .hc-tl {{ left: 28px; top: 32px; border-left: 1.5px solid {pri}; border-top: 1.5px solid {pri}; }}
+    .hc-br {{ right: 28px; bottom: 42px; border-right: 1.5px solid {sec}; border-bottom: 1.5px solid {sec}; }}
+    {frame_css_extra}
   </style>
 </head>
 <body>
@@ -1052,88 +1088,23 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       return {{ k: bestK, s: bestS, h: bestH, r: bestR }};
     }}
 
-    // Non-occluding corner-anchored beat shockwaves (never crosses central text/diagrams)
+    // Deliberately quiet shockwaves disabled to keep beat-sync presence refined & unobtrusive
     function drawShockwaves(t) {{
-      if (!IS_EXPLOSIVE) return;
-      const anchors = [
-        [0, 0],
-        [1080, 0],
-        [0, 1920],
-        [1080, 1920],
-      ];
-      for (let i = 0; i < BEATS.length; i++) {{
-        const b = BEATS[i];
-        if (b.kick < 0.85) continue;
-        const dt = t - b.t;
-        if (dt < 0 || dt > 0.56) continue;
-        const u = dt / 0.56;
-        const rad = 36 + easeOut(u) * 235;
-        const alpha = (1 - u) * 0.34;
-        const col = (i % 2 === 0) ? `rgba(${{CFG.pr_rgb}},${{alpha.toFixed(3)}})` : `rgba(${{CFG.sr_rgb}},${{alpha.toFixed(3)}})`;
-        ctx.save();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = Math.max(1.5, (1 - u) * 5.5);
-        for (const [ax, ay] of anchors) {{
-          ctx.beginPath();
-          ctx.arc(ax, ay, rad, 0, Math.PI * 2);
-          ctx.stroke();
-        }}
-        // Extra crisp concentric pulse centered inside the Bottom Rhythm Deck (y=1716, below captions!)
-        const deckRad = 28 + easeOut(u) * 195;
-        ctx.beginPath();
-        ctx.ellipse(540, 1716, deckRad * 2.1, deckRad * 0.58, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }}
+      return;
     }}
 
-    // Perimeter-only reactive side equalizer rails + snapping corner brackets (safe margin x<34 / x>1046)
+    // Subtle skin-dependent peripheral ticks (no loud side equalizer rails or glowing full-frame borders)
     function drawPerimeterFrame(t, actId) {{
+      const skin = CFG.rhythm_skin || 'minimal_hairline';
       const be = beatEnvAt(t);
       const kick = be.k;
-      const snare = be.s;
-      const hihat = be.h;
-      const beatMode = ((CFG.beat_modes || {{}})[actId] || 'downbeat_snap');
-      const intensity = IS_EXPLOSIVE ? 1.0 : 0.72;
-
-      // 1) Left & Right symmetric vertical VU equalizer rails (x=10..28 & x=1052..1070)
-      const segs = 22;
-      const topY = 170;
-      const botY = 1280;
-      const segGap = 8;
-      const segH = (botY - topY - segGap * (segs - 1)) / segs;
-      const centerIdx = (segs - 1) / 2;
-      for (let i = 0; i < segs; i++) {{
-        const distNorm = Math.abs(i - centerIdx) / centerIdx; // 0 center .. 1 edge
-        const modeWave = beatMode.includes('harmonic') || beatMode.includes('glide')
-          ? 0.5 + 0.5 * Math.sin(t * 6.5 - distNorm * 4.2)
-          : 0.5 + 0.5 * Math.sin(t * 9.0 + i * 0.58);
-        const energy = clamp01((1.0 - distNorm * 0.52) * (kick * 0.72 + snare * 0.42 + hihat * 0.25 + modeWave * 0.28) * intensity);
-        const w = 4 + energy * 16;
-        const y = topY + i * (segH + segGap);
-        const alpha = 0.16 + energy * 0.62;
-        const col = energy > 0.72 ? '#FBBF24' : (i % 2 === 0 ? CFG.pri : CFG.sec);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = col;
-        drawRoundRect(10, y, w, segH, 3);
-        ctx.fill();
-        drawRoundRect(1070 - w, y, w, segH, 3);
-        ctx.fill();
-        ctx.restore();
-      }}
-
-      // 2) Outer snapping corner brackets pulsing outward on strong kicks
-      const snap = (kick * 10 + snare * 4) * intensity;
-      const bl = 38 + kick * 16;
+      if (skin === 'minimal_hairline') return;
       ctx.save();
-      ctx.strokeStyle = kick > 0.65 ? CFG.sec : CFG.pri;
-      ctx.globalAlpha = 0.42 + kick * 0.48;
-      ctx.lineWidth = 2.5 + kick * 1.8;
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 10 + kick * 14;
-      const inset = Math.max(8, 20 - snap * 0.6);
-      // Top-left / top-right / bottom-left / bottom-right
+      ctx.strokeStyle = CFG.pri;
+      ctx.globalAlpha = 0.12 + kick * 0.16;
+      ctx.lineWidth = 1.5;
+      const bl = skin === 'waveform_whisper' ? 18 : 26;
+      const inset = 22;
       ctx.beginPath();
       ctx.moveTo(inset, inset + bl); ctx.lineTo(inset, inset); ctx.lineTo(inset + bl, inset);
       ctx.moveTo(1080 - inset - bl, inset); ctx.lineTo(1080 - inset, inset); ctx.lineTo(1080 - inset, inset + bl);
@@ -1141,45 +1112,23 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       ctx.moveTo(1080 - inset - bl, 1920 - inset); ctx.lineTo(1080 - inset, 1920 - inset); ctx.lineTo(1080 - inset, 1920 - inset - bl);
       ctx.stroke();
       ctx.restore();
-
-      // 3) Subtle glowing perimeter rim trace on strong beats
-      if (kick > 0.25 || snare > 0.35) {{
-        ctx.save();
-        ctx.strokeStyle = snare > kick ? CFG.sec : CFG.pri;
-        ctx.globalAlpha = Math.min(0.42, (kick * 0.26 + snare * 0.18) * intensity);
-        ctx.lineWidth = 2;
-        ctx.strokeRect(5, 5, 1070, 1910);
-        ctx.restore();
-      }}
     }}
 
     // Dedicated offscreen canvas so procedural RENDERERS' internal globalAlpha resets never leak!
     const procCanvas = document.createElement('canvas');
     procCanvas.width = 936;
-    procCanvas.height = 218;
+    procCanvas.height = 200;
     const procCtx = procCanvas.getContext('2d');
 
-    // Dedicated Lower Rhythm Deck (y=1544..1886, 100% clear below caption pill y=1326..1494)
+    // Calm, borderless, skin-varied Lower Rhythm Zone (y=1568..1886, 100% clear below captions)
     function drawBottomRhythmDeck(t, actId) {{
+      const skin = CFG.rhythm_skin || 'minimal_hairline';
       const be = beatEnvAt(t);
       const kick = be.k;
       const snare = be.s;
-      const deckX = 56, deckY = 1546, deckW = 968, deckH = 314;
+      const deckX = 64, deckY = 1568, deckW = 952;
 
-      // Subtle glass deck plate & glowing header rule
-      ctx.save();
-      const bgGrad = ctx.createLinearGradient(0, deckY, 0, deckY + deckH);
-      bgGrad.addColorStop(0, `rgba(${{CFG.pr_rgb}},0.07)`);
-      bgGrad.addColorStop(1, 'rgba(3,7,16,0.58)');
-      ctx.fillStyle = bgGrad;
-      drawRoundRect(deckX, deckY, deckW, deckH, 22);
-      ctx.fill();
-      ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},${{(0.24 + kick * 0.40).toFixed(3)}})`;
-      ctx.lineWidth = 1.6 + kick * 0.9;
-      ctx.stroke();
-      ctx.restore();
-
-      // A) Procedural 24-preset animation composited via offscreen canvas (crisp, never behind main text!)
+      // Soft procedural 24-preset motif breathing quietly below captions (distinct per act!)
       if (window.ProceduralAnimations && window.ProceduralAnimations.renderFrame) {{
         const animId = (CFG.canvas_anims || {{}})[actId];
         if (animId) {{
@@ -1192,140 +1141,106 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
             showGrid: false,
           }});
           ctx.save();
-          drawRoundRect(deckX + 8, deckY + 8, deckW - 16, deckH - 16, 18);
-          ctx.clip();
-          ctx.globalAlpha = IS_EXPLOSIVE ? (0.48 + kick * 0.16) : 0.36;
-          ctx.drawImage(procCanvas, deckX + 16, deckY + 14);
+          ctx.globalAlpha = 0.22 + kick * 0.05;
+          ctx.drawImage(procCanvas, deckX + 8, deckY + 6);
           ctx.restore();
         }}
       }}
 
-      // A2) Subtle symmetric kick flare sparks inside deck bottom corners (zero content overlap)
-      if (kick > 0.35 || snare > 0.45) {{
+      // Skin-specific whisper-quiet beat indicator (4 genuinely distinct silhouettes!)
+      if (skin === 'minimal_hairline') {{
+        const ry = 1812;
         ctx.save();
-        const rG = 72 + kick * 90;
-        const gL = ctx.createRadialGradient(deckX + 42, deckY + deckH - 22, 4, deckX + 42, deckY + deckH - 22, rG);
-        gL.addColorStop(0, `rgba(${{CFG.pr_rgb}},${{(kick * 0.36).toFixed(3)}})`);
-        gL.addColorStop(1, 'transparent');
-        ctx.fillStyle = gL;
-        ctx.fillRect(deckX + 4, deckY + deckH - rG, rG + 42, rG);
-        const gR = ctx.createRadialGradient(deckX + deckW - 42, deckY + deckH - 22, 4, deckX + deckW - 42, deckY + deckH - 22, rG);
-        gR.addColorStop(0, `rgba(${{CFG.sr_rgb}},${{(Math.max(kick, snare) * 0.34).toFixed(3)}})`);
-        gR.addColorStop(1, 'transparent');
-        ctx.fillStyle = gR;
-        ctx.fillRect(deckX + deckW - rG - 46, deckY + deckH - rG, rG + 42, rG);
+        ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},0.18)`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(deckX, ry); ctx.lineTo(deckX + deckW, ry); ctx.stroke();
+        const midX = 540, span = 180 + kick * 130;
+        ctx.strokeStyle = CFG.sec;
+        ctx.globalAlpha = 0.34 + kick * 0.28;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(midX - span, ry); ctx.lineTo(midX + span, ry); ctx.stroke();
+        ctx.restore();
+      }} else if (skin === 'waveform_whisper') {{
+        const ry = 1796;
+        ctx.save();
+        ctx.strokeStyle = CFG.pri;
+        ctx.globalAlpha = 0.28 + kick * 0.16;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 84; i++) {{
+          const u = i / 84;
+          const env = Math.sin(u * Math.PI);
+          const amp = (8 + kick * 22 + snare * 10) * env;
+          const px = deckX + u * deckW;
+          const py = ry + Math.sin(u * 18 - t * 6.0) * amp;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }}
+        ctx.stroke();
+        ctx.restore();
+      }} else if (skin === 'dot_matrix_pulse') {{
+        const ry = 1796, cols = 28;
+        ctx.save();
+        for (let i = 0; i < cols; i++) {{
+          const u = i / (cols - 1);
+          const sym = 1.0 - Math.abs(u - 0.5) * 1.6;
+          const wv = 0.5 + 0.5 * Math.sin(t * 5.6 + i * 0.45);
+          const energy = clamp01(sym * (kick * 0.72 + wv * 0.38));
+          const px = deckX + 24 + u * (deckW - 48);
+          ctx.fillStyle = energy > 0.65 ? CFG.sec : CFG.pri;
+          ctx.globalAlpha = 0.16 + energy * 0.38;
+          ctx.beginPath(); ctx.arc(px, ry, 2.5 + energy * 3.5, 0, Math.PI * 2); ctx.fill();
+        }}
+        ctx.restore();
+      }} else {{
+        // studio_meter: slim, single-tone, low-contrast 24-bar meter (no heavy box, no yellow caps)
+        const bars = 24, gap = 12, specX = deckX + 48, specW = deckW - 96, baseY = 1824;
+        const bw = (specW - gap * (bars - 1)) / bars;
+        ctx.save();
+        for (let i = 0; i < bars; i++) {{
+          const u = i / (bars - 1);
+          const sym = 1.0 - Math.abs(u - 0.5) * 1.4;
+          const wv = 0.5 + 0.5 * Math.sin(t * 6.8 + i * 0.52);
+          const h = Math.max(4, (6 + (kick * 0.6 + wv * 0.4) * 34) * Math.max(0.2, sym));
+          ctx.fillStyle = CFG.pri;
+          ctx.globalAlpha = 0.20 + Math.min(0.24, (h / 40) * 0.22);
+          drawRoundRect(specX + i * (bw + gap), baseY - h, bw, h, 3);
+          ctx.fill();
+        }}
         ctx.restore();
       }}
 
-      // B) Mirrored 48-bar live beat spectrum with peak-hold caps
-      const bars = 48;
-      const specX = deckX + 28, specW = deckW - 56, specBaseY = deckY + 236, gap = 5;
-      const bw = (specW - gap * (bars - 1)) / bars;
-      for (let i = 0; i < bars; i++) {{
-        const u = i / (bars - 1);
-        const sym = 1.0 - Math.abs(u - 0.5) * 1.45;
-        const band = sym > 0.45 ? kick : (sym > 0.15 ? be.s * 0.8 + kick * 0.4 : be.h * 0.9 + be.r * 0.7);
-        const w1 = 0.5 + 0.5 * Math.sin(t * 9.2 + i * 0.44);
-        const w2 = 0.5 + 0.5 * Math.cos(t * 6.4 - i * 0.31);
-        const h = Math.max(8, (14 + band * (IS_EXPLOSIVE ? 92 : 68) + w1 * 26 + w2 * 14) * (0.35 + 0.65 * Math.max(0.15, sym)));
-        const grad = ctx.createLinearGradient(0, specBaseY - h, 0, specBaseY);
-        grad.addColorStop(0, kick > 0.75 ? '#FBBF24' : CFG.sec);
-        grad.addColorStop(0.55, CFG.pri);
-        grad.addColorStop(1, `rgba(${{CFG.pr_rgb}},0.16)`);
-        ctx.fillStyle = grad;
-        drawRoundRect(specX + i * (bw + gap), specBaseY - h, bw, h, 3);
-        ctx.fill();
-        // Peak cap dot floating above each bar
-        ctx.fillStyle = i % 3 === 0 ? '#FBBF24' : CFG.sec;
-        ctx.globalAlpha = 0.65;
-        ctx.fillRect(specX + i * (bw + gap), specBaseY - h - 6, bw, 2.5);
-        ctx.globalAlpha = 1;
-      }}
-
-      // C) Scrolling real beat-grid ruler at deck floor (shows exact kicks coming up!)
-      const ruleY = deckY + 272;
-      const midX = 540;
-      const pxPerSec = 175;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(148,163,184,0.25)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(deckX + 24, ruleY);
-      ctx.lineTo(deckX + deckW - 24, ruleY);
-      ctx.stroke();
-
-      for (let i = 0; i < BEATS.length; i++) {{
-        const b = BEATS[i];
-        const dt = b.t - t;
-        if (dt < -2.6 || dt > 2.6) continue;
-        const bx = midX + dt * pxPerSec;
-        if (bx < deckX + 24 || bx > deckX + deckW - 24) continue;
-        const isKick = b.kick >= 0.75;
-        const tickH = isKick ? 26 : (b.snare >= 0.6 ? 18 : 10);
-        const proximity = Math.max(0, 1 - Math.abs(dt) / 0.25);
-        ctx.strokeStyle = isKick ? (proximity > 0.2 ? '#FBBF24' : CFG.sec) : CFG.pri;
-        ctx.globalAlpha = 0.35 + proximity * 0.65;
-        ctx.lineWidth = isKick ? (2.5 + proximity * 2) : 1.5;
-        ctx.beginPath();
-        ctx.moveTo(bx, ruleY - tickH * 0.55);
-        ctx.lineTo(bx, ruleY + tickH * 0.45);
-        ctx.stroke();
-      }}
-      // Center playhead diamond marker
-      const dp = 6 + kick * 5;
-      ctx.globalAlpha = 0.95;
-      ctx.fillStyle = kick > 0.65 ? '#FBBF24' : '#F8FAFC';
-      ctx.beginPath();
-      ctx.moveTo(midX, ruleY - dp - 2);
-      ctx.lineTo(midX + dp, ruleY);
-      ctx.lineTo(midX, ruleY + dp + 2);
-      ctx.lineTo(midX - dp, ruleY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // D) Subtle 5-act step dots along very bottom edge (y=1888)
+      // Quiet 5-act step dots along very bottom edge (y=1878)
       const actIds = ['s01', 's02', 's03', 's04', 's05'];
       for (let i = 0; i < 5; i++) {{
-        const dx = 460 + i * 40;
+        const dx = 472 + i * 34;
         const active = actIds[i] === actId;
         const done = actIds.indexOf(actId) > i;
         ctx.save();
-        ctx.fillStyle = active ? CFG.sec : (done ? CFG.pri : 'rgba(148,163,184,0.32)');
-        const rw = active ? 22 : 8;
-        drawRoundRect(dx - rw / 2, 1884, rw, 5, 3);
+        ctx.fillStyle = active ? CFG.sec : (done ? CFG.pri : 'rgba(148,163,184,0.22)');
+        ctx.globalAlpha = active ? 0.72 : 0.42;
+        const rw = active ? 18 : 6;
+        drawRoundRect(dx - rw / 2, 1876, rw, 4, 2);
         ctx.fill();
         ctx.restore();
       }}
     }}
 
-    // Non-occluding perimeter laser sweep + bottom-deck cut flare on scene transitions
+    // Ultra-slim top/bottom hairline glint on scene cuts (whisper-quiet, never distracting)
     function drawTransitionSlashes(t) {{
       if (!IS_EXPLOSIVE) return;
       const cuts = [SCENES.s02.start, SCENES.s03.start, SCENES.s04.start, SCENES.s05.start];
       for (let i = 0; i < cuts.length; i++) {{
         const dt = t - cuts[i];
-        if (dt < -0.05 || dt > 0.34) continue;
-        const u = clamp01((dt + 0.05) / 0.39);
+        if (dt < -0.04 || dt > 0.28) continue;
+        const u = clamp01((dt + 0.04) / 0.32);
         const env = Math.sin(u * Math.PI);
         const col = (i % 2 === 0) ? CFG.sec : CFG.pri;
         const x = u * 1080;
-
-        // Top & bottom border laser chase (never crosses content!)
         ctx.save();
-        ctx.globalAlpha = env * 0.92;
+        ctx.globalAlpha = env * 0.28;
         ctx.fillStyle = col;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 20;
-        ctx.fillRect(Math.max(0, x - 220), 6, 260, 7);
-        ctx.fillRect(Math.max(0, 1080 - x - 40), 1906, 260, 7);
-        // Bottom deck sideways impact pulse (below captions!)
-        ctx.globalAlpha = env * 0.55;
-        ctx.fillRect(56, 1544, 968, 5);
-        // Side hairline pulse along outer safe margin
-        ctx.globalAlpha = env * 0.65;
-        ctx.fillRect(8, 120 + u * 1200, 5, 220);
-        ctx.fillRect(1067, 1320 - u * 1200, 5, 220);
+        ctx.fillRect(Math.max(0, x - 140), 4, 180, 3);
+        ctx.fillRect(Math.max(0, 1080 - x - 40), 1912, 180, 3);
         ctx.restore();
       }}
     }}
@@ -2339,9 +2254,8 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     tl.fromTo('#s1-ghost', {{ scale: 0.88, y: 26 }}, {{ scale: 1.08, y: -26, duration: SCENES.s01.duration, ease: 'none' }}, 0);
 
     for (const kp of BEATS) {{
-      if (kp.kick >= 0.65) {{
-        const s = kp.kick >= 1.1 ? 1.85 : 1.42;
-        tl.fromTo('#beat-dot', {{ scale: s, opacity: 1 }}, {{ scale: 1.0, opacity: 0.55, duration: 0.22, ease: 'power2.out' }}, kp.t);
+      if (kp.kick >= 0.80) {{
+        tl.fromTo('#beat-dot', {{ scale: 1.24, opacity: 0.9 }}, {{ scale: 1.0, opacity: 0.52, duration: 0.24, ease: 'power2.out' }}, kp.t);
       }}
     }}
 
@@ -2390,14 +2304,14 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     addActTransition('#act-s03', '#act-s04', TR.s04 || 'slide_stack_over', SCENES.s04.start);
     addActTransition('#act-s04', '#act-s05', TR.s05 || 'mask_curtain_wipe', SCENES.s05.start);
 
-    // <=3 signature beat drops (R4 safe) — edge-only halo & crisp subtle camera punch (never obscures text!)
+    // <=3 whisper-quiet beat drops (low presence, refined polish)
     const slamTimes = [TL_DATA.s1_res_beat, SCENES.s02.start, SCENES.s04.start];
     for (const st of slamTimes) {{
-      tl.fromTo('#kick-flash', {{ opacity: IS_EXPLOSIVE ? 0.62 : 0.36 }}, {{ opacity: 0, duration: 0.24, ease: 'power2.out' }}, st);
-      tl.fromTo('#cam-rig', {{ scale: IS_EXPLOSIVE ? 1.028 : 1.016 }}, {{ scale: 1.0, duration: 0.24, ease: 'expo.out' }}, st);
+      tl.fromTo('#kick-flash', {{ opacity: IS_EXPLOSIVE ? 0.14 : 0.06 }}, {{ opacity: 0, duration: 0.28, ease: 'power2.out' }}, st);
+      tl.fromTo('#cam-rig', {{ scale: IS_EXPLOSIVE ? 1.008 : 1.004 }}, {{ scale: 1.0, duration: 0.28, ease: 'power2.out' }}, st);
       if (IS_EXPLOSIVE) {{
-        tl.fromTo('#rgb-c', {{ opacity: 0.78 }}, {{ opacity: 0, duration: 0.22, ease: 'power2.out' }}, st);
-        tl.fromTo('#rgb-m', {{ opacity: 0.60 }}, {{ opacity: 0, duration: 0.20, ease: 'power2.out' }}, st);
+        tl.fromTo('#rgb-c', {{ opacity: 0.22 }}, {{ opacity: 0, duration: 0.22, ease: 'power2.out' }}, st);
+        tl.fromTo('#rgb-m', {{ opacity: 0.14 }}, {{ opacity: 0, duration: 0.20, ease: 'power2.out' }}, st);
       }}
     }}
 

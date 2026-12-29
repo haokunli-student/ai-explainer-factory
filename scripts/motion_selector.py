@@ -779,6 +779,17 @@ RULES: dict[str, dict[str, tuple[float, list[str]]]] = {
         "stage_orbital_frame": (1.1, ["未来", "星环", "生态", "多模态", "扩散", "网络", "世界"]),
         "stage_gallery_pillars": (1.1, ["原理", "拆解", "对比", "推理", "效率", "安全", "量化"]),
     },
+    "rhythm_skin": {
+        "minimal_hairline": (1.12, ["真相", "拆解", "逻辑", "哲学", "论文", "原理", "科普"]),
+        "waveform_whisper": (1.10, ["多模态", "视频", "视觉", "声音", "扩散", "自然", "流畅"]),
+        "dot_matrix_pulse": (1.10, ["矩阵", "芯片", "参数", "稀疏", "量化", "压缩", "算力", "内存", "显存"]),
+        "studio_meter": (1.08, ["提速", "延迟", "吞吐", "实测", "对比", "工程", "架构", "推理"]),
+    },
+    "frame_style": {
+        "editorial_left": (1.05, ["拆解", "原理", "实测", "架构"]),
+        "centered_magazine": (1.12, ["为什么", "真相", "拐点", "未来", "科普", "趋势"]),
+        "bracket_mono": (1.10, ["代码", "终端", "量化", "显存", "编译", "部署", "参数"]),
+    },
 }
 
 
@@ -918,6 +929,8 @@ def select_for_episode(
         ("cover_style", full_text, lambda v: resolved.__setitem__("cover_style", v), lambda: resolved.get("cover_style")),
         ("fx_preset", full_text, lambda v: resolved.__setitem__("fx_preset", v), lambda: resolved.get("fx_preset")),
         ("scene_3d_stage", full_text, lambda v: resolved.__setitem__("scene_3d_stage", v), lambda: resolved.get("scene_3d_stage")),
+        ("rhythm_skin", full_text, lambda v: resolved.__setitem__("rhythm_skin", v), lambda: resolved.get("rhythm_skin")),
+        ("frame_style", full_text, lambda v: resolved.__setitem__("frame_style", v), lambda: resolved.get("frame_style")),
     ]
 
     report: list[dict[str, Any]] = []
@@ -968,6 +981,8 @@ def record_usage(slug: str, ep: dict[str, Any], history_path: Path = DEFAULT_HIS
         "cover_style": ep.get("cover_style"),
         "fx_preset": ep.get("fx_preset"),
         "scene_3d_stage": ep.get("scene_3d_stage"),
+        "rhythm_skin": ep.get("rhythm_skin"),
+        "frame_style": ep.get("frame_style"),
         "canvas_anims": ep.get("canvas_anims"),
     })
     history_path.write_text(json.dumps(history[-12:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
