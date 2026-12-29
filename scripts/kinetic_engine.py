@@ -487,32 +487,70 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         cards.append({"title": "关键指标", "badge": "显著提升", "old_label": "旧版", "old_val": "基准", "new_label": "新版", "new_val": "跃迁", "old_scale": 0.35, "new_scale": 0.92, "gauge_pct": 90})
     c0, c1, c2 = cards[0], cards[1], cards[2]
 
+    v1 = str(s1.get("variant") or "waveform_burst")
+    v2 = str(s2.get("variant") or "dense_grid")
+    v3 = str(s3.get("variant") or "step_cascade")
+    v4 = str(s4.get("variant") or "bar_cards")
+    v5 = str(s5.get("variant") or "orbital_thesis")
+    bg_motion = str(ep.get("bg_motion") or "grid_drift")
+    caption_style = str(ep.get("caption_style") or "spring_pop")
+
     canvas_anims = ep.get("canvas_anims") if isinstance(ep.get("canvas_anims"), dict) else {}
     anti_scenes = (ep.get("anti_homogenization_plan") or {}).get("scenes") or []
+    default_trans = ["match_cut_scale", "directional_wipe", "iris_expand", "slide_stack_over", "mask_curtain_wipe"]
     beat_modes = {}
+    transitions = {}
     for idx, sc_key in enumerate(("s01", "s02", "s03", "s04", "s05")):
         if idx < len(anti_scenes) and isinstance(anti_scenes[idx], dict):
             beat_modes[sc_key] = str(((anti_scenes[idx].get("beat_sync") or {}).get("mode")) or "downbeat_snap")
+            transitions[sc_key] = str(anti_scenes[idx].get("transition") or default_trans[idx])
         else:
             beat_modes[sc_key] = "downbeat_snap"
+            transitions[sc_key] = default_trans[idx]
+
+    s4_cards_js = []
+    for ci in range(3):
+        card = cards[ci]
+        raw_g = card.get("gauge_pct")
+        try:
+            gp = float(raw_g) if raw_g is not None else float(card.get("new_scale", 0.85)) * 100.0
+        except Exception:
+            gp = 85.0
+        s4_cards_js.append({
+            "title": _sanitize_no_forbidden(str(card.get("title") or "关键指标")),
+            "badge": _sanitize_no_forbidden(str(card.get("badge") or "显著提升")),
+            "old_label": _sanitize_no_forbidden(str(card.get("old_label") or "旧版")),
+            "old_val": _sanitize_no_forbidden(str(card.get("old_val") or "基准")),
+            "new_label": _sanitize_no_forbidden(str(card.get("new_label") or "新版")),
+            "new_val": _sanitize_no_forbidden(str(card.get("new_val") or card.get("badge") or "跃迁")),
+            "old_scale": max(0.08, min(1.0, float(card.get("old_scale", 0.35)))),
+            "new_scale": max(0.10, min(1.0, float(card.get("new_scale", 0.90)))),
+            "gauge_pct": max(5.0, min(100.0, gp)),
+        })
+
     s4_data_js = json.dumps({
-        "c0_title": _sanitize_no_forbidden(str(c0.get("title") or "核心效率")),
-        "c0_old_lbl": _sanitize_no_forbidden(str(c0.get("old_label") or "旧版")),
-        "c0_old_val": _sanitize_no_forbidden(str(c0.get("old_val") or "基准")),
-        "c0_new_lbl": _sanitize_no_forbidden(str(c0.get("new_label") or "新版")),
-        "c0_new_val": _sanitize_no_forbidden(str(c0.get("new_val") or c0.get("badge") or "UP")),
-        "c0_old_scale": max(0.08, min(1.0, float(c0.get("old_scale", 0.32)))),
-        "c0_new_scale": max(0.10, min(1.0, float(c0.get("new_scale", 0.96)))),
-        "c1_title": _sanitize_no_forbidden(str(c1.get("title") or "资源占用")),
-        "c1_old_lbl": _sanitize_no_forbidden(str(c1.get("old_label") or "旧版")),
-        "c1_old_val": _sanitize_no_forbidden(str(c1.get("old_val") or "100%")),
-        "c1_new_lbl": _sanitize_no_forbidden(str(c1.get("new_label") or "新版")),
-        "c1_new_val": _sanitize_no_forbidden(str(c1.get("new_val") or c1.get("badge") or "更低")),
-        "c1_old_scale": max(0.08, min(1.0, float(c1.get("old_scale", 0.98)))),
-        "c1_new_scale": max(0.08, min(1.0, float(c1.get("new_scale", 0.24)))),
+        "c0_title": s4_cards_js[0]["title"],
+        "c0_old_lbl": s4_cards_js[0]["old_label"],
+        "c0_old_val": s4_cards_js[0]["old_val"],
+        "c0_new_lbl": s4_cards_js[0]["new_label"],
+        "c0_new_val": s4_cards_js[0]["new_val"],
+        "c0_old_scale": s4_cards_js[0]["old_scale"],
+        "c0_new_scale": s4_cards_js[0]["new_scale"],
+        "c1_title": s4_cards_js[1]["title"],
+        "c1_old_lbl": s4_cards_js[1]["old_label"],
+        "c1_old_val": s4_cards_js[1]["old_val"],
+        "c1_new_lbl": s4_cards_js[1]["new_label"],
+        "c1_new_val": s4_cards_js[1]["new_val"],
+        "c1_old_scale": s4_cards_js[1]["old_scale"],
+        "c1_new_scale": s4_cards_js[1]["new_scale"],
+        "s4_cards": s4_cards_js,
+        "s1_tags": [_sanitize_no_forbidden(str(x)) for x in s1_tags],
+        "s1_ghost": s1_ghost,
         "s2_labels": [_sanitize_no_forbidden(x) for x in s2_block_labels],
+        "s2_neck": _sanitize_no_forbidden(str(s2.get("funnel_neck") or "系统瓶颈")),
+        "s3_layers": [_sanitize_no_forbidden(str(x)) for x in s3_layers],
         "s3_core": s3_core,
-        "s3_out_short": s3_out[:6],
+        "s3_out_short": s3_out[:10],
         "punch": punch_level,
         "pri": pri,
         "sec": sec,
@@ -522,7 +560,66 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         "dr_rgb": dr_rgb,
         "canvas_anims": canvas_anims,
         "beat_modes": beat_modes,
+        "variants": {"s01": v1, "s02": v2, "s03": v3, "s04": v4, "s05": v5},
+        "transitions": transitions,
+        "bg_motion": bg_motion,
+        "caption_style": caption_style,
     }, ensure_ascii=False)
+
+    s1_wave_labels_html = ""
+    if v1 == "waveform_burst":
+        s1_wave_labels_html = """        <div class="s1-lbl-gpu">
+          <span class="sig-name">旧方案真实算力利用</span>
+          <span class="sig-val acc-y">未吃满 · 冗余</span>
+        </div>
+        <div class="s1-lbl-hbm">
+          <span class="sig-name">瓶颈开销负载波形</span>
+          <span class="sig-val acc-r">满载堵死</span>
+        </div>"""
+
+    s2_wall_html = ""
+    if v2 == "dense_grid":
+        s2_wall_html = f'        <div class="s2-wall-banner">⚠ {html.escape(str(s2.get("funnel_neck") or "系统瓶颈墙"))}</div>'
+
+    s3_zone_labels_html = ""
+    if v3 == "step_cascade":
+        s3_zone_labels_html = (
+            '        <div class="s3-zone-lbl s3-lbl-left">输入切块</div>\n'
+            f'        <div class="s3-zone-lbl s3-lbl-mid">{html.escape(s3_core)}</div>\n'
+            '        <div class="s3-zone-lbl s3-lbl-right">高速输出</div>\n'
+            f'        <div class="s3-softmax-tag">{html.escape(str(s3.get("core_sub") or "CORE PIPELINE"))}</div>'
+        )
+
+    s4_bar_labels_html = ""
+    if v4 == "bar_cards":
+        s4_bar_labels_html = (
+            '        <div class="s4-bar-labels">\n'
+            f'          <div class="s4-grp-title"><span>{html.escape(str(c0.get("title") or "核心效率"))}</span><span class="acc-g">{html.escape(str(c0.get("badge") or ""))}</span></div>\n'
+            '          <div class="s4-grp-spacer"></div>\n'
+            f'          <div class="s4-grp-title"><span>{html.escape(str(c1.get("title") or "关键指标"))}</span><span class="acc-c">{html.escape(str(c1.get("badge") or ""))}</span></div>\n'
+            '        </div>'
+        )
+
+    bg_tween_map = {
+        "radial_breathe": (
+            "tl.fromTo('#bg-glow', { scale: 0.88 }, { scale: 1.18, duration: 3.4, repeat: Math.max(1, Math.floor(TOTAL / 3.4)), yoyo: true, ease: 'sine.inOut' }, 0);\n"
+            "    tl.fromTo('#bg-grid', { opacity: 0.24 }, { opacity: 0.42, duration: 2.8, repeat: Math.max(1, Math.floor(TOTAL / 2.8)), yoyo: true, ease: 'sine.inOut' }, 0);"
+        ),
+        "scanline_sweep": (
+            "tl.fromTo('#bg-grid', { y: 0 }, { y: -240, duration: TOTAL, ease: 'none' }, 0);\n"
+            "    tl.fromTo('#bg-glow', { y: -120 }, { y: 260, duration: 5.5, repeat: Math.max(1, Math.floor(TOTAL / 5.5)), yoyo: true, ease: 'sine.inOut' }, 0);"
+        ),
+        "starfield_parallax": "tl.fromTo('#bg-grid', { scale: 1.0, x: 0, y: 0 }, { scale: 1.16, x: -48, y: -64, duration: TOTAL, ease: 'none' }, 0);",
+        "aurora_waves": (
+            "tl.fromTo('#bg-glow', { x: -90, y: -40, scale: 1.06 }, { x: 90, y: 70, scale: 1.18, duration: 6.0, repeat: Math.max(1, Math.floor(TOTAL / 6.0)), yoyo: true, ease: 'sine.inOut' }, 0);\n"
+            "    tl.fromTo('#bg-grid', { x: 0 }, { x: -60, duration: TOTAL, ease: 'none' }, 0);"
+        ),
+        "cyber_hex_drift": "tl.fromTo('#bg-grid', { x: 0, y: 0, rotation: 0 }, { x: -80, y: -80, rotation: 3, duration: TOTAL, ease: 'none' }, 0);",
+    }
+    bg_tween_js = bg_tween_map.get(
+        bg_motion,
+        "tl.fromTo('#bg-grid', { x: 0, y: 0 }, { x: -60, y: -120, duration: TOTAL, ease: 'none' }, 0);",
+    )
 
     tl_public = {k: v for k, v in timeline.items() if k not in ("bgm_path", "sfx_path", "vo_wav_path")}
     tl_json = json.dumps(tl_public, ensure_ascii=False)
@@ -813,14 +910,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
           <div class="t-l1">{html.escape(str(s1.get("title_line1") or ""))}</div>
           <div class="t-l2">{html.escape(str(s1.get("title_line2_prefix") or ""))}<span class="acc-c">{html.escape(str(s1.get("title_line2_accent") or ""))}</span></div>
         </div>
-        <div class="s1-lbl-gpu">
-          <span class="sig-name">旧方案真实算力利用</span>
-          <span class="sig-val acc-y">未吃满 · 冗余</span>
-        </div>
-        <div class="s1-lbl-hbm">
-          <span class="sig-name">瓶颈开销负载波形</span>
-          <span class="sig-val acc-r">满载堵死</span>
-        </div>
+{s1_wave_labels_html}
         <div class="s1-hero-num" id="s1-hero">
           <div class="s1-big-val">{html.escape(s1_hero_val)}</div>
           <div class="s1-hero-sub">
@@ -840,7 +930,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
           <span class="gn">{html.escape(str(s2.get("funnel_top") or "传统串行流程"))}</span>
           <span class="s2-wait" id="s2-wait">{html.escape(str(s2.get("warn_badge") or "⚠ 瓶颈凸显"))}</span>
         </div>
-        <div class="s2-wall-banner">⚠ {html.escape(str(s2.get("funnel_neck") or "系统瓶颈墙"))}</div>
+{s2_wall_html}
         <div class="s2-foot-stats">
           <div class="s2-fs-item"><div class="v">{html.escape(str(lost_tags[0]))}</div><div class="l">{html.escape(str(s2.get("bottom_left") or ""))}</div></div>
           <div class="s2-fs-item" style="text-align:right;"><div class="v">{html.escape(str(lost_tags[1] if len(lost_tags) > 1 else "效率骤降"))}</div><div class="l">{html.escape(str(s2.get("bottom_right") or ""))}</div></div>
@@ -853,10 +943,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
           <div class="t-l1">{html.escape(str(s3.get("title_prefix") or ""))}</div>
           <div class="t-l2"><span class="acc-g">{html.escape(str(s3.get("title_accent") or ""))}</span></div>
         </div>
-        <div class="s3-zone-lbl s3-lbl-left">输入切块</div>
-        <div class="s3-zone-lbl s3-lbl-mid">{html.escape(s3_core)}</div>
-        <div class="s3-zone-lbl s3-lbl-right">高速输出</div>
-        <div class="s3-softmax-tag">{html.escape(str(s3.get("core_sub") or "CORE PIPELINE"))}</div>
+{s3_zone_labels_html}
         <div class="s3-zero-txt">✓ {html.escape(s3_out)}</div>
         <div class="s3-steps">
 {s3_steps_html}
@@ -874,11 +961,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
           <div class="od-item"><div class="od-num acc-c" id="od-1">{html.escape(str(c1.get("badge") or "96%"))}</div><div class="od-lbl">{html.escape(str(c1.get("title") or "核心精度"))}</div></div>
           <div class="od-item gold"><div class="od-num acc-y" id="od-2">{html.escape(str(c2.get("badge") or "LOW"))}</div><div class="od-lbl">{html.escape(str(c2.get("title") or "综合成本"))}</div></div>
         </div>
-        <div class="s4-bar-labels">
-          <div class="s4-grp-title"><span>{html.escape(str(c0.get("title") or "核心效率"))}</span><span class="acc-g">{html.escape(str(c0.get("badge") or ""))}</span></div>
-          <div class="s4-grp-spacer"></div>
-          <div class="s4-grp-title"><span>{html.escape(str(c1.get("title") or "关键指标"))}</span><span class="acc-c">{html.escape(str(c1.get("badge") or ""))}</span></div>
-        </div>
+{s4_bar_labels_html}
         <div class="s4-eq-wrap" id="s4-eq">
           <svg class="s4-eq-svg" viewBox="0 0 984 148" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path id="s4-loop" d="M 48 76 C 42 18, 280 8, 500 10 C 760 12, 956 22, 944 76 C 932 130, 710 138, 482 136 C 220 134, 56 126, 48 76 Z" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-dasharray="2200" stroke-dashoffset="2200" />
@@ -1236,7 +1319,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
         ctx.shadowBlur = 20;
         ctx.fillRect(Math.max(0, x - 220), 6, 260, 7);
         ctx.fillRect(Math.max(0, 1080 - x - 40), 1906, 260, 7);
-        // Bottom deck horizontal impact pulse (below captions!)
+        // Bottom deck sideways impact pulse (below captions!)
         ctx.globalAlpha = env * 0.55;
         ctx.fillRect(56, 1544, 968, 5);
         // Side hairline pulse along outer safe margin
@@ -1247,7 +1330,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       }}
     }}
 
-    function drawAct1(t) {{
+    function drawAct1Waveform(t) {{
       const s = SCENES.s01;
       const p = clamp01((t - s.start) / Math.max(0.1, s.duration));
       const reveal = easeOut(Math.min(1, p / 0.16));
@@ -1326,7 +1409,184 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       }}
     }}
 
-    function drawAct2(t) {{
+    function drawAct1Radar(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 675, maxR = 235;
+      ctx.save();
+      for (let rIdx = 1; rIdx <= 4; rIdx++) {{
+        const rr = (maxR * rIdx) / 4;
+        ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},${{(0.18 + rIdx * 0.06).toFixed(2)}})`;
+        ctx.lineWidth = rIdx === 4 ? 2.5 : 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+      }}
+      ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},0.18)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - maxR - 20, cy); ctx.lineTo(cx + maxR + 20, cy);
+      ctx.moveTo(cx, cy - maxR - 20); ctx.lineTo(cx, cy + maxR + 20);
+      ctx.stroke();
+
+      const ang = lt * 1.9 - Math.PI / 2;
+      const wg = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR);
+      wg.addColorStop(0, `rgba(${{CFG.sr_rgb}},0.05)`);
+      wg.addColorStop(1, `rgba(${{CFG.sr_rgb}},0.34)`);
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, ang - 0.65, ang);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = CFG.sec;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      const tags = CFG.s1_tags || ['核心突破', '效率跃迁', '底层机制'];
+      const blips = [[-132, -88], [136, -64], [18, 128]];
+      for (let i = 0; i < 3; i++) {{
+        const bx = cx + blips[i][0];
+        const by = cy + blips[i][1];
+        const blipR = 11 + be.k * 6;
+        const col = i === 1 ? '#FBBF24' : (i === 2 ? CFG.sec : CFG.pri);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(bx, by, blipR + 8 + Math.sin(t * 5 + i) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, by, blipR * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 22px NotoSansSC';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(tags[i] || '', bx, by + blipR + 14);
+      }}
+
+      ctx.strokeStyle = '#FBBF24';
+      ctx.lineWidth = 2.5;
+      const lr = 24 + be.k * 8;
+      ctx.beginPath(); ctx.arc(cx, cy, lr, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }}
+
+    function drawAct1OrbitNodes(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 675;
+      ctx.save();
+      const orbits = [
+        {{ rx: 320, ry: 118, tilt: -0.28, col: CFG.pri, dir: 1 }},
+        {{ rx: 280, ry: 112, tilt: 0.34, col: CFG.sec, dir: -1 }},
+      ];
+      for (const orb of orbits) {{
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(orb.tilt);
+        ctx.strokeStyle = orb.col;
+        ctx.globalAlpha = 0.34 + be.k * 0.25;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, orb.rx, orb.ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }}
+      const nodeCoords = [];
+      for (let i = 0; i < 6; i++) {{
+        const orb = orbits[i % 2];
+        const a = lt * (0.95 + (i % 2) * 0.28) * orb.dir + (i * Math.PI) / 3;
+        const lx = Math.cos(a) * orb.rx;
+        const ly = Math.sin(a) * orb.ry;
+        const px = cx + lx * Math.cos(orb.tilt) - ly * Math.sin(orb.tilt);
+        const py = cy + lx * Math.sin(orb.tilt) + ly * Math.cos(orb.tilt);
+        nodeCoords.push([px, py, i % 3 === 2 ? '#FBBF24' : orb.col]);
+        ctx.strokeStyle = orb.col;
+        ctx.globalAlpha = 0.28 + be.k * 0.32;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo((cx + px) / 2, (cy + py) / 2 - 28 * orb.dir, px, py);
+        ctx.stroke();
+      }}
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < nodeCoords.length; i++) {{
+        const [px, py, col] = nodeCoords[i];
+        ctx.fillStyle = col;
+        ctx.shadowColor = col; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(px, py, 12 + be.k * 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#04070E';
+        ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }}
+      const hubR = 68 + be.k * 10;
+      const hg = ctx.createRadialGradient(cx, cy, 8, cx, cy, hubR + 28);
+      hg.addColorStop(0, `rgba(${{CFG.pr_rgb}},0.55)`);
+      hg.addColorStop(1, 'transparent');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(cx, cy, hubR + 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(8,14,28,0.92)';
+      ctx.strokeStyle = CFG.sec;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 22;
+      ctx.beginPath(); ctx.arc(cx, cy, hubR, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '900 28px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(CFG.s1_ghost || 'CORE', cx, cy + 1);
+      ctx.restore();
+    }}
+
+    function drawAct1HexGrid(t) {{
+      const s = SCENES.s01;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx0 = 540, cy0 = 675;
+      const r = 42;
+      const dx = r * 1.78;
+      const dy = r * 1.54;
+      ctx.save();
+      for (let row = -3; row <= 3; row++) {{
+        const cols = 5 - (Math.abs(row) >= 2 ? 1 : 0);
+        for (let col = -cols; col <= cols; col++) {{
+          const hx = cx0 + col * dx + (Math.abs(row) % 2 === 1 ? dx / 2 : 0);
+          const hy = cy0 + row * dy;
+          if (hx < 96 || hx > 984 || hy < 452 || hy > 900) continue;
+          const dist = Math.hypot(hx - cx0, hy - cy0);
+          const wave = 0.5 + 0.5 * Math.sin(dist * 0.025 - lt * 5.2);
+          const active = wave > 0.72;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {{
+            const a = (Math.PI / 3) * k - Math.PI / 6;
+            const px = hx + Math.cos(a) * (r - 4);
+            const py = hy + Math.sin(a) * (r - 4);
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }}
+          ctx.closePath();
+          ctx.fillStyle = active
+            ? `rgba(${{CFG.sr_rgb}},${{(0.22 + be.k * 0.35 + (wave - 0.72) * 0.9).toFixed(2)}})`
+            : `rgba(${{CFG.pr_rgb}},${{(0.06 + wave * 0.14).toFixed(2)}})`;
+          ctx.strokeStyle = active ? CFG.sec : `rgba(${{CFG.pr_rgb}},0.34)`;
+          ctx.lineWidth = active ? 2.8 : 1.3;
+          ctx.fill(); ctx.stroke();
+        }}
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct1(t) {{
+      const v = (CFG.variants && CFG.variants.s01) || 'waveform_burst';
+      if (v === 'radar') return drawAct1Radar(t);
+      if (v === 'orbit_nodes') return drawAct1OrbitNodes(t);
+      if (v === 'hex_pulse_grid') return drawAct1HexGrid(t);
+      return drawAct1Waveform(t);
+    }}
+
+    function drawAct2DenseGrid(t) {{
       const s = SCENES.s02;
       const lt = Math.max(0, t - s.start);
       const wallY = 740;
@@ -1397,7 +1657,321 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       }}
     }}
 
+    function drawAct2FunnelChoke(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(140, 488); ctx.lineTo(940, 488);
+      ctx.lineTo(662, 710); ctx.lineTo(662, 810);
+      ctx.lineTo(418, 810); ctx.lineTo(418, 710);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${{CFG.dr_rgb}},${{(0.09 + be.k * 0.08).toFixed(2)}})`;
+      ctx.strokeStyle = CFG.dng;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = CFG.dng; ctx.shadowBlur = 18;
+      ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      const labels = CFG.s2_labels || ['瓶颈', '阻塞'];
+      for (let i = 0; i < 15; i++) {{
+        const row = Math.floor(i / 5);
+        const col = i % 5;
+        const spread = 138 - row * 28;
+        const px = cx + (col - 2) * spread + Math.sin(t * 5.2 + i * 1.4) * 5;
+        const py = 542 + row * 56 + Math.abs(Math.sin(t * 4.4 + i)) * 9;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(${{CFG.dr_rgb}},0.92)` : 'rgba(234,88,12,0.88)';
+        drawRoundRect(px - 42, py - 18, 84, 36, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.font = '800 17px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i % labels.length], px, py + 1, 76);
+      }}
+
+      ctx.fillStyle = '#FFE4E6';
+      ctx.font = '900 24px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((CFG.s2_neck || '瓶颈').slice(0, 8), cx, 760, 224);
+
+      for (let k = 0; k < 4; k++) {{
+        const u = (lt * 0.42 + k * 0.25) % 1.0;
+        const py = 835 + u * 205;
+        ctx.fillStyle = `rgba(${{CFG.pr_rgb}},${{(0.85 - u * 0.35).toFixed(2)}})`;
+        drawRoundRect(cx - 28, py - 12, 56, 24, 6);
+        ctx.fill();
+      }}
+      ctx.strokeStyle = `rgba(${{CFG.dr_rgb}},0.42)`;
+      ctx.lineWidth = 2; ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(418, 814); ctx.lineTo(418, 1052);
+      ctx.moveTo(662, 814); ctx.lineTo(662, 1052);
+      ctx.stroke();
+      ctx.restore();
+    }}
+
+    function drawAct2OverloadMeter(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const gauges = [
+        {{ cx: 310, cy: 745, label: '负载压力', pct: Math.min(0.98, 0.72 + Math.sin(t * 2.4) * 0.14 + be.k * 0.14) }},
+        {{ cx: 770, cy: 745, label: '阻塞峰值', pct: Math.min(0.99, 0.78 + Math.cos(t * 2.9) * 0.12 + be.k * 0.14) }},
+      ];
+      ctx.save();
+      for (const g of gauges) {{
+        const R = 168;
+        ctx.lineWidth = 26; ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, R, Math.PI, Math.PI * 2); ctx.stroke();
+
+        const endA = Math.PI + Math.PI * g.pct;
+        const grad = ctx.createLinearGradient(g.cx - R, g.cy, g.cx + R, g.cy);
+        grad.addColorStop(0, '#FBBF24');
+        grad.addColorStop(0.6, '#EA580C');
+        grad.addColorStop(1, CFG.dng);
+        ctx.strokeStyle = grad;
+        ctx.shadowColor = CFG.dng; ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, R, Math.PI, endA); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        const nx = g.cx + Math.cos(endA) * (R - 22);
+        const ny = g.cy + Math.sin(endA) * (R - 22);
+        ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(g.cx, g.cy); ctx.lineTo(nx, ny); ctx.stroke();
+        ctx.fillStyle = CFG.dng;
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, 12, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '900 44px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`${{Math.round(g.pct * 100)}}%`, g.cx, g.cy - 28);
+        ctx.fillStyle = '#FFE4E6';
+        ctx.font = '800 24px NotoSansSC';
+        ctx.textBaseline = 'top';
+        ctx.fillText(g.label, g.cx, g.cy + 16);
+      }}
+
+      const wy0 = 965;
+      ctx.fillStyle = `rgba(${{CFG.dr_rgb}},0.08)`;
+      drawRoundRect(64, 885, 952, 160, 14); ctx.fill();
+      ctx.strokeStyle = CFG.dng; ctx.lineWidth = 4;
+      ctx.shadowColor = CFG.dng; ctx.shadowBlur = 14;
+      ctx.beginPath();
+      for (let x = 80; x <= 1000; x += 8) {{
+        const u = (x - 80) / 920;
+        const amp = (22 + u * 44) * (0.85 + be.k * 0.35);
+        const y = wy0 - Math.sin(u * 26 - lt * 10.5) * amp * 0.65 - Math.cos(u * 11 + lt * 4.5) * amp * 0.35;
+        if (x === 80) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }}
+      ctx.stroke();
+      ctx.restore();
+    }}
+
+    function drawAct2PipelineJam(t) {{
+      const s = SCENES.s02;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const gateX = 672;
+      const labels = CFG.s2_labels || ['等待', '阻塞'];
+      ctx.save();
+      for (let r = 0; r < 4; r++) {{
+        const ty = 545 + r * 140;
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        drawRoundRect(64, ty - 28, 952, 56, 12); ctx.fill();
+        ctx.strokeStyle = `rgba(${{CFG.dr_rgb}},0.35)`; ctx.lineWidth = 2; ctx.stroke();
+
+        for (let k = 0; k < 4; k++) {{
+          const stopX = gateX - 66 - k * 124;
+          const jitter = Math.sin(t * 7.5 + r * 2 + k) * 4;
+          const px = stopX + jitter;
+          ctx.fillStyle = (k + r) % 2 === 0 ? `rgba(${{CFG.dr_rgb}},0.92)` : 'rgba(234,88,12,0.88)';
+          drawRoundRect(px - 48, ty - 20, 96, 40, 8); ctx.fill();
+          ctx.fillStyle = '#FFF';
+          ctx.font = '800 17px NotoSansSC';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(labels[(r + k) % labels.length], px, ty + 1);
+        }}
+
+        const u = (lt * 0.38 + r * 0.24) % 1.0;
+        const ex = gateX + 34 + u * 270;
+        ctx.fillStyle = `rgba(${{CFG.pr_rgb}},${{(0.85 - u * 0.4).toFixed(2)}})`;
+        drawRoundRect(ex - 20, ty - 14, 40, 28, 7); ctx.fill();
+      }}
+      ctx.fillStyle = `rgba(${{CFG.dr_rgb}},${{(0.68 + be.k * 0.30).toFixed(2)}})`;
+      ctx.shadowColor = CFG.dng; ctx.shadowBlur = 24;
+      drawRoundRect(gateX - 10, 495, 20, 520, 10); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFE4E6';
+      ctx.font = '900 24px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText((CFG.s2_neck || '限流阻塞').slice(0, 8), gateX, 486);
+      ctx.restore();
+    }}
+
+    function drawAct2(t) {{
+      const v = (CFG.variants && CFG.variants.s02) || 'dense_grid';
+      if (v === 'funnel_choke') return drawAct2FunnelChoke(t);
+      if (v === 'overload_meter') return drawAct2OverloadMeter(t);
+      if (v === 'pipeline_jam') return drawAct2PipelineJam(t);
+      return drawAct2DenseGrid(t);
+    }}
+
+    function drawAct3RouterPods(t) {{
+      const s = SCENES.s03;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const sx = 140, sy = 645, ox = 932, oy = 645;
+      const activeA = Math.floor(lt * 1.6) % 6;
+      const activeB = (activeA + 2) % 6;
+      ctx.save();
+      for (let i = 0; i < 6; i++) {{
+        const py = 468 + i * 70;
+        const on = (i === activeA || i === activeB);
+        const col = on ? (i === activeA ? CFG.sec : CFG.pri) : 'rgba(148,163,184,0.28)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = on ? 4 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx + 48, sy);
+        ctx.bezierCurveTo(300, sy, 330, py, 456, py);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(696, py);
+        ctx.bezierCurveTo(772, py, 800, oy, ox - 76, oy);
+        ctx.stroke();
+
+        ctx.fillStyle = on ? `rgba(${{i === activeA ? CFG.sr_rgb : CFG.pr_rgb}},${{(0.24 + be.k * 0.25).toFixed(2)}})` : 'rgba(15,23,42,0.58)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = on ? 3 : 1.5;
+        drawRoundRect(458, py - 24, 236, 48, 12);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? '#F8FAFC' : '#94A3B8';
+        ctx.font = '800 20px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`专家通道 0${{i + 1}}`, 576, py + 1);
+      }}
+      ctx.fillStyle = 'rgba(8,14,28,0.92)';
+      ctx.strokeStyle = CFG.pri; ctx.lineWidth = 4;
+      ctx.shadowColor = CFG.pri; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(sx, sy, 48 + be.k * 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#F8FAFC'; ctx.font = '900 22px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('输入', sx, sy + 1);
+      ctx.fillStyle = 'rgba(251,191,36,0.20)';
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 4;
+      ctx.shadowColor = '#FBBF24'; ctx.shadowBlur = 18;
+      drawRoundRect(ox - 76, oy - 48, 152, 96, 18); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#FEF3C7'; ctx.font = '900 19px NotoSansSC';
+      ctx.fillText(CFG.s3_out_short || '输出', ox, oy + 1, 134);
+      ctx.restore();
+    }}
+
+    function drawAct3DualStream(t) {{
+      const s = SCENES.s03;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 645;
+      ctx.save();
+      const streams = [{{ y: 515, col: CFG.pri, label: '流 A' }}, {{ y: 775, col: CFG.sec, label: '流 B' }}];
+      for (let idx = 0; idx < 2; idx++) {{
+        const st = streams[idx];
+        ctx.strokeStyle = st.col; ctx.lineWidth = 4; ctx.globalAlpha = 0.52;
+        ctx.beginPath();
+        ctx.moveTo(78, st.y);
+        ctx.bezierCurveTo(280, st.y, 340, cy, cx - 72, cy);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        for (let k = 0; k < 3; k++) {{
+          const u = (lt * 0.72 + k * 0.33 + idx * 0.16) % 1.0;
+          const px = 78 + (cx - 72 - 78) * u;
+          const py = st.y + (cy - st.y) * Math.pow(u, 1.8);
+          ctx.fillStyle = st.col; ctx.shadowColor = st.col; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+        }}
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = st.col; ctx.font = '900 22px NotoSansSC';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(st.label, 82, st.y - 14);
+      }}
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 10 + be.k * 6;
+      ctx.shadowColor = '#FBBF24'; ctx.shadowBlur = 22;
+      ctx.beginPath(); ctx.moveTo(cx + 76, cy); ctx.lineTo(1002, cy); ctx.stroke();
+      const pu = (lt * 1.15) % 1.0;
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.arc(cx + 76 + pu * (1002 - cx - 76), cy, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+
+      const pr = 78 + be.k * 10;
+      ctx.fillStyle = 'rgba(8,14,28,0.94)';
+      ctx.strokeStyle = CFG.sec; ctx.lineWidth = 4;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - pr); ctx.lineTo(cx + pr, cy);
+      ctx.lineTo(cx, cy + pr); ctx.lineTo(cx - pr, cy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '900 24px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((CFG.s3_core || '融合').slice(0, 6), cx, cy + 1);
+      ctx.restore();
+    }}
+
+    function drawAct3LayeredShield(t) {{
+      const s = SCENES.s03;
+      const lt = Math.max(0, t - s.start);
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 645;
+      ctx.save();
+      const rings = [
+        {{ r: 96, col: CFG.sec, dir: 1, segs: 3 }},
+        {{ r: 148, col: CFG.pri, dir: -1, segs: 4 }},
+        {{ r: 200, col: '#FBBF24', dir: 1, segs: 5 }},
+      ];
+      for (const rg of rings) {{
+        ctx.strokeStyle = rg.col;
+        ctx.lineWidth = 8 + be.k * 3;
+        ctx.shadowColor = rg.col; ctx.shadowBlur = 14;
+        const step = (Math.PI * 2) / rg.segs;
+        for (let k = 0; k < rg.segs; k++) {{
+          const a0 = lt * 0.7 * rg.dir + k * step;
+          ctx.beginPath(); ctx.arc(cx, cy, rg.r, a0, a0 + step * 0.68); ctx.stroke();
+        }}
+      }}
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 4; i++) {{
+        const u = (lt * 0.8 + i * 0.25) % 1.0;
+        const sy = 520 + i * 82;
+        const ex = 88 + u * 238;
+        ctx.strokeStyle = CFG.dng; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(ex - 36, sy); ctx.lineTo(ex, sy); ctx.stroke();
+        if (u > 0.88) {{
+          ctx.fillStyle = CFG.dng;
+          ctx.beginPath(); ctx.arc(328, sy, 8 + be.k * 5, 0, Math.PI * 2); ctx.fill();
+        }}
+      }}
+      ctx.strokeStyle = CFG.sec; ctx.lineWidth = 6;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.moveTo(cx + 206, cy); ctx.lineTo(1002, cy); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(8,14,28,0.92)';
+      ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F8FAFC'; ctx.font = '900 24px NotoSansSC';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((CFG.s3_core || '核心').slice(0, 5), cx, cy + 1);
+      ctx.restore();
+    }}
+
     function drawAct3(t) {{
+      const v = (CFG.variants && CFG.variants.s03) || 'step_cascade';
+      if (v === 'router_pods') return drawAct3RouterPods(t);
+      if (v === 'dual_stream_fusion') return drawAct3DualStream(t);
+      if (v === 'layered_shield') return drawAct3LayeredShield(t);
+      return drawAct3StepCascade(t);
+    }}
+
+    function drawAct3StepCascade(t) {{
       const s = SCENES.s03;
       const lt = Math.max(0, t - s.start);
       const [b1, b2, b3] = TL_DATA.s3_step_beats;
@@ -1487,7 +2061,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       ctx.restore();
     }}
 
-    function drawAct4(t) {{
+    function drawAct4BarCards(t) {{
       const [k1, k2] = TL_DATA.s4_kpi_beats;
       const p0 = easeOut(clamp01((t - k1) / 0.85));
       const p1 = easeOut(clamp01((t - k2) / 0.75));
@@ -1526,11 +2100,191 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       drawBar(888, CFG.c1_new_scale, '#0284C7', CFG.pri, `${{CFG.c1_new_lbl}} ${{CFG.c1_new_val}}`, p1);
     }}
 
+    function drawAct4RadialGauges(t) {{
+      const [k1, k2] = TL_DATA.s4_kpi_beats;
+      const cards = CFG.s4_cards || [];
+      const xs = [220, 540, 860];
+      const cy = 775, R = 114;
+      const cols = [CFG.sec, CFG.pri, '#FBBF24'];
+      const starts = [k1 - 0.15, k1 + 0.15, k2 - 0.10];
+      ctx.save();
+      for (let i = 0; i < 3; i++) {{
+        const c = cards[i] || {{ title: '指标', badge: 'UP', gauge_pct: 85 }};
+        const prog = easeOut(clamp01((t - starts[i]) / 0.90));
+        const pct = Math.max(0.12, Math.min(1.0, (c.gauge_pct || 85) / 100.0)) * prog;
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 22; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(xs[i], cy, R, 0, Math.PI * 2); ctx.stroke();
+
+        const a0 = -Math.PI / 2;
+        const a1 = a0 + Math.PI * 2 * pct;
+        ctx.strokeStyle = cols[i];
+        ctx.shadowColor = cols[i]; ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(xs[i], cy, R, a0, a1); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        const ex = xs[i] + Math.cos(a1) * R;
+        const ey = cy + Math.sin(a1) * R;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath(); ctx.arc(ex, ey, 9, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = cols[i];
+        ctx.font = '900 34px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(c.badge || '').slice(0, 7), xs[i], cy + 2);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '800 24px NotoSansSC';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(c.title || '').slice(0, 8), xs[i], cy + R + 24);
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct4SplitMetrics(t) {{
+      const [k1, k2] = TL_DATA.s4_kpi_beats;
+      const cards = CFG.s4_cards || [];
+      const be = beatEnvAt(t);
+      ctx.save();
+      ctx.fillStyle = `rgba(${{CFG.dr_rgb}},0.07)`;
+      drawRoundRect(64, 600, 456, 376, 18); ctx.fill();
+      ctx.strokeStyle = `rgba(${{CFG.dr_rgb}},0.35)`; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = `rgba(${{CFG.sr_rgb}},0.08)`;
+      drawRoundRect(560, 600, 456, 376, 18); ctx.fill();
+      ctx.strokeStyle = `rgba(${{CFG.sr_rgb}},0.48)`; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.strokeStyle = CFG.sec; ctx.lineWidth = 4 + be.k * 3;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.moveTo(540, 600); ctx.lineTo(540, 976); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.font = '900 24px NotoSansSC'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = CFG.dng; ctx.fillText('OLD · 旧方案', 292, 642);
+      ctx.fillStyle = CFG.sec; ctx.fillText('NEW · 新突破', 788, 642);
+
+      for (let i = 0; i < 3; i++) {{
+        const c = cards[i] || {{ title: '指标', old_val: '基准', new_val: '跃迁' }};
+        const ry = 716 + i * 96;
+        const p = easeOut(clamp01((t - (i === 0 ? k1 - 0.1 : (i === 1 ? k1 + 0.15 : k2))) / 0.55));
+        ctx.globalAlpha = p;
+        ctx.fillStyle = '#94A3B8'; ctx.font = '700 21px NotoSansSC';
+        ctx.fillText(String(c.title || '').slice(0, 8), 292, ry - 18);
+        ctx.fillStyle = '#FFE4E6'; ctx.font = '900 32px NotoSansSC';
+        ctx.fillText(String(c.old_val || '基准').slice(0, 8), 292, ry + 18);
+
+        ctx.fillStyle = '#F8FAFC'; ctx.font = '700 21px NotoSansSC';
+        ctx.fillText(String(c.title || '').slice(0, 8), 788, ry - 18);
+        ctx.fillStyle = i === 2 ? '#FBBF24' : CFG.sec; ctx.font = '900 34px NotoSansSC';
+        ctx.fillText(String(c.new_val || c.badge || '跃迁').slice(0, 8), 788, ry + 18);
+      }}
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }}
+
+    function drawAct4VersusMatrix(t) {{
+      const s = SCENES.s04;
+      const lt = Math.max(0, t - s.start);
+      const cards = CFG.s4_cards || [];
+      const activeRow = Math.floor(lt * 1.4) % 3;
+      ctx.save();
+      for (let i = 0; i < 3; i++) {{
+        const c = cards[i] || {{ title: '指标', badge: 'UP', old_scale: 0.4, new_scale: 0.9 }};
+        const y = 606 + i * 124;
+        const on = (i === activeRow);
+        ctx.fillStyle = on ? `rgba(${{CFG.pr_rgb}},0.14)` : 'rgba(15,23,42,0.56)';
+        ctx.strokeStyle = on ? CFG.sec : 'rgba(148,163,184,0.24)';
+        ctx.lineWidth = on ? 3 : 1.5;
+        drawRoundRect(64, y, 952, 102, 16);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC'; ctx.font = '900 26px NotoSansSC';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(c.title || '').slice(0, 9), 92, y + 32);
+
+        const bx = 92, bw = 620;
+        ctx.fillStyle = `rgba(${{CFG.dr_rgb}},0.55)`;
+        drawRoundRect(bx, y + 58, bw * (c.old_scale || 0.35), 14, 7); ctx.fill();
+        ctx.fillStyle = on ? CFG.sec : CFG.pri;
+        drawRoundRect(bx, y + 78, bw * (c.new_scale || 0.90), 14, 7); ctx.fill();
+
+        ctx.fillStyle = on ? CFG.sec : 'rgba(56,189,248,0.22)';
+        drawRoundRect(756, y + 26, 232, 50, 12); ctx.fill();
+        ctx.fillStyle = on ? '#041016' : '#F8FAFC';
+        ctx.font = '900 26px NotoSansSC';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(c.badge || '').slice(0, 8), 872, y + 52);
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct4(t) {{
+      const v = (CFG.variants && CFG.variants.s04) || 'bar_cards';
+      if (v === 'radial_gauges') return drawAct4RadialGauges(t);
+      if (v === 'split_metrics') return drawAct4SplitMetrics(t);
+      if (v === 'versus_matrix') return drawAct4VersusMatrix(t);
+      return drawAct4BarCards(t);
+    }}
+
+    function drawAct5OrbitalThesis(t) {{
+      const be = beatEnvAt(t);
+      const cx = 540, cy = 1018;
+      ctx.save();
+      const rings = [{{ rx: 410, ry: 48, col: CFG.pri, dir: 1 }}, {{ rx: 280, ry: 34, col: CFG.sec, dir: -1 }}];
+      for (const rg of rings) {{
+        ctx.strokeStyle = rg.col;
+        ctx.globalAlpha = 0.50 + be.k * 0.32;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rg.rx, rg.ry, 0, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 2; k++) {{
+          const a = t * 1.45 * rg.dir + k * Math.PI;
+          const px = cx + Math.cos(a) * rg.rx;
+          const py = cy + Math.sin(a) * rg.ry;
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = k === 0 ? '#FBBF24' : rg.col;
+          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(px, py, 9 + be.k * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        }}
+      }}
+      ctx.restore();
+    }}
+
+    function drawAct5SplitVerdict(t) {{
+      const be = beatEnvAt(t);
+      const y = 1018;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148,163,184,0.48)';
+      ctx.lineWidth = 4; ctx.setLineDash([16, 12]);
+      ctx.beginPath(); ctx.moveTo(64, y); ctx.lineTo(440, y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = CFG.sec; ctx.lineWidth = 6 + be.k * 3;
+      ctx.shadowColor = CFG.sec; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.moveTo(440, y); ctx.lineTo(980, y); ctx.stroke();
+      for (let i = 0; i < 4; i++) {{
+        const cx = 560 + ((t * 190 + i * 110) % 420);
+        ctx.strokeStyle = i % 2 === 0 ? '#FBBF24' : CFG.pri;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, y - 28); ctx.lineTo(cx + 8, y); ctx.lineTo(cx - 22, y + 28);
+        ctx.stroke();
+      }}
+      ctx.restore();
+    }}
+
     function drawAct5(t) {{
+      const v = (CFG.variants && CFG.variants.s05) || 'orbital_thesis';
+      if (v === 'orbital_thesis') return drawAct5OrbitalThesis(t);
+      if (v === 'split_verdict') return drawAct5SplitVerdict(t);
       const be = beatEnvAt(t);
       const yMid = 1018, x0 = 64, w = 952;
-      // Distinct dual-phase beat oscilloscope ribbon (avoids duplicating the 48-bar deck below!)
       ctx.save();
+      ctx.fillStyle = `rgba(${{CFG.pr_rgb}},0.55)`;
+      ctx.font = '900 44px NotoSansSC';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('“', x0, yMid - 42);
+      ctx.textAlign = 'right';
+      ctx.fillText('”', x0 + w, yMid + 42);
       ctx.strokeStyle = `rgba(${{CFG.pr_rgb}},0.22)`;
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(x0, yMid); ctx.lineTo(x0 + w, yMid); ctx.stroke();
@@ -1581,7 +2335,7 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
 
     tl.fromTo('#progress-bar', {{ scaleX: 0 }}, {{ scaleX: 1, duration: TOTAL, ease: 'none' }}, 0);
     tl.fromTo(proxy, {{ t: 0 }}, {{ t: TOTAL, duration: TOTAL, ease: 'none', onUpdate: renderCanvasAt }}, 0);
-    tl.fromTo('#bg-grid', {{ x: 0, y: 0 }}, {{ x: -60, y: -120, duration: TOTAL, ease: 'none' }}, 0);
+    {bg_tween_js}
     tl.fromTo('#s1-ghost', {{ scale: 0.88, y: 26 }}, {{ scale: 1.08, y: -26, duration: SCENES.s01.duration, ease: 'none' }}, 0);
 
     for (const kp of BEATS) {{
@@ -1602,26 +2356,39 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
       tl.set('#bg-glow', {{ background: glowColors[sid] }}, SCENES[sid].start);
     }}
 
+    function addActTransition(prevSel, nextSel, transName, tCut) {{
+      const name = transName || 'directional_wipe';
+      if (name === 'directional_wipe' || name === 'pendulum_wipe') {{
+        tl.to(prevSel, {{ opacity: 0, duration: 0.14, ease: 'power2.in' }}, tCut - 0.12);
+        tl.set(nextSel, {{ opacity: 1, clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' }}, tCut);
+        tl.to(nextSel, {{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', duration: 0.36, ease: 'expo.out' }}, tCut);
+      }} else if (name === 'match_cut_scale' || name === 'hard_cut_beat') {{
+        tl.to(prevSel, {{ opacity: 0, scale: 1.08, duration: 0.16, ease: 'power2.in' }}, tCut - 0.14);
+        tl.fromTo(nextSel, {{ opacity: 0, scale: 0.86 }}, {{ opacity: 1, scale: 1.0, duration: 0.36, ease: 'expo.out' }}, tCut);
+      }} else if (name === 'slide_stack_over' || name === 'glitch_slice_brief') {{
+        tl.to(prevSel, {{ opacity: 0, x: -260, duration: 0.18, ease: 'power2.in' }}, tCut - 0.15);
+        tl.fromTo(nextSel, {{ opacity: 0, x: 420 }}, {{ opacity: 1, x: 0, duration: 0.34, ease: 'expo.out' }}, tCut);
+      }} else if (name === 'iris_expand' || name === 'spotlight_iris_cut') {{
+        tl.to(prevSel, {{ opacity: 0, duration: 0.16, ease: 'power2.in' }}, tCut - 0.14);
+        tl.set(nextSel, {{ opacity: 1, clipPath: 'circle(0% at 50% 45%)' }}, tCut);
+        tl.to(nextSel, {{ clipPath: 'circle(110% at 50% 45%)', duration: 0.42, ease: 'expo.out' }}, tCut);
+      }} else if (name === 'soft_crossfade' || name === 'prism_blur_dissolve') {{
+        tl.to(prevSel, {{ opacity: 0, scale: 0.96, duration: 0.24, ease: 'power2.inOut' }}, tCut - 0.18);
+        tl.fromTo(nextSel, {{ opacity: 0, scale: 1.04 }}, {{ opacity: 1, scale: 1.0, duration: 0.38, ease: 'power2.out' }}, tCut);
+      }} else {{
+        tl.to(prevSel, {{ opacity: 0, duration: 0.16, ease: 'power2.in' }}, tCut - 0.14);
+        tl.set(nextSel, {{ opacity: 1, clipPath: 'inset(100% 0% 0% 0%)' }}, tCut);
+        tl.to(nextSel, {{ clipPath: 'inset(0% 0% 0% 0%)', duration: 0.44, ease: 'expo.out' }}, tCut);
+      }}
+    }}
+
     tl.set(['#act-s01', '#act-s02', '#act-s03', '#act-s04', '#act-s05'], {{ opacity: 0 }}, 0);
     tl.fromTo('#act-s01', {{ opacity: 0, y: 24 }}, {{ opacity: 1, y: 0, duration: 0.34, ease: 'expo.out' }}, 0);
-    tl.to('#act-s01', {{ opacity: 0, duration: 0.14, ease: 'power2.in' }}, SCENES.s02.start - 0.10);
-
-    // 1) s01 -> s02: Diagonal blade clip-path wipe
-    tl.set('#act-s02', {{ opacity: 1, clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' }}, SCENES.s02.start);
-    tl.to('#act-s02', {{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', duration: 0.36, ease: 'expo.out' }}, SCENES.s02.start);
-    tl.to('#act-s02', {{ opacity: 0, scale: 1.08, duration: 0.18, ease: 'power2.in' }}, SCENES.s03.start - 0.16);
-
-    // 2) s02 -> s03: Zoom-through dive
-    tl.fromTo('#act-s03', {{ opacity: 0, scale: 0.84 }}, {{ opacity: 1, scale: 1.0, duration: 0.38, ease: 'expo.out' }}, SCENES.s03.start);
-    tl.to('#act-s03', {{ opacity: 0, x: -240, duration: 0.18, ease: 'power2.in' }}, SCENES.s04.start - 0.16);
-
-    // 3) s03 -> s04: Sideways whip-pan reveal
-    tl.fromTo('#act-s04', {{ opacity: 0, x: 420 }}, {{ opacity: 1, x: 0, duration: 0.34, ease: 'expo.out' }}, SCENES.s04.start);
-    tl.to('#act-s04', {{ opacity: 0, duration: 0.16, ease: 'power2.in' }}, SCENES.s05.start - 0.14);
-
-    // 4) s04 -> s05: Vertical curtain reveal
-    tl.set('#act-s05', {{ opacity: 1, clipPath: 'inset(100% 0% 0% 0%)' }}, SCENES.s05.start);
-    tl.to('#act-s05', {{ clipPath: 'inset(0% 0% 0% 0%)', duration: 0.44, ease: 'expo.out' }}, SCENES.s05.start);
+    const TR = CFG.transitions || {{}};
+    addActTransition('#act-s01', '#act-s02', TR.s02 || 'directional_wipe', SCENES.s02.start);
+    addActTransition('#act-s02', '#act-s03', TR.s03 || 'match_cut_scale', SCENES.s03.start);
+    addActTransition('#act-s03', '#act-s04', TR.s04 || 'slide_stack_over', SCENES.s04.start);
+    addActTransition('#act-s04', '#act-s05', TR.s05 || 'mask_curtain_wipe', SCENES.s05.start);
 
     // <=3 signature beat drops (R4 safe) — edge-only halo & crisp subtle camera punch (never obscures text!)
     const slamTimes = [TL_DATA.s1_res_beat, SCENES.s02.start, SCENES.s04.start];
@@ -1651,13 +2418,34 @@ def build_kinetic_index_html(ep: dict, timeline: dict, th: dict[str, str], punch
     tl.fromTo('#s5-note', {{ opacity: 0, x: -20 }}, {{ opacity: 1, x: 0, duration: 0.34, ease: 'expo.out' }}, SCENES.s05.start + 2.25);
     tl.fromTo('#s5-cta', {{ opacity: 0, y: 16 }}, {{ opacity: 1, y: 0, duration: 0.32, ease: 'expo.out' }}, SCENES.s05.start + 3.15);
 
+    const capStyle = CFG.caption_style || 'spring_pop';
     for (let i = 0; i < TL_DATA.captions.length; i++) {{
       const c = TL_DATA.captions[i];
       const id = '#cap-' + i;
       const end = c.start + c.duration;
       tl.set(id, {{ opacity: 0 }}, 0);
-      tl.fromTo(id, {{ opacity: 0, y: 16, scale: 0.96 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.20, ease: 'back.out(1.4)' }}, c.start);
-      tl.to(id, {{ opacity: 0, y: -10, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.22, end - 0.12));
+      if (capStyle === 'kinetic_slide') {{
+        tl.fromTo(id, {{ opacity: 0, x: -48 }}, {{ opacity: 1, x: 0, duration: 0.22, ease: 'expo.out' }}, c.start);
+        tl.to(id, {{ opacity: 0, x: 34, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.24, end - 0.12));
+      }} else if (capStyle === 'neon_flip') {{
+        tl.fromTo(id, {{ opacity: 0, scaleY: 0.2, y: 12 }}, {{ opacity: 1, scaleY: 1, y: 0, duration: 0.22, ease: 'back.out(1.6)' }}, c.start);
+        tl.to(id, {{ opacity: 0, scaleY: 0.3, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.24, end - 0.12));
+      }} else if (capStyle === 'zoom_punch' || capStyle === 'slam_shock') {{
+        tl.fromTo(id, {{ opacity: 0, scale: 1.24 }}, {{ opacity: 1, scale: 1, duration: 0.18, ease: 'expo.out' }}, c.start);
+        tl.to(id, {{ opacity: 0, scale: 0.92, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.22, end - 0.12));
+      }} else if (capStyle === 'whip_snap') {{
+        tl.fromTo(id, {{ opacity: 0, x: 56, skewX: -8 }}, {{ opacity: 1, x: 0, skewX: 0, duration: 0.20, ease: 'expo.out' }}, c.start);
+        tl.to(id, {{ opacity: 0, x: -36, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.22, end - 0.12));
+      }} else if (capStyle === 'glitch_pop' || capStyle === 'electric_rough') {{
+        tl.fromTo(id, {{ opacity: 0, x: -14, scale: 1.06 }}, {{ opacity: 1, x: 0, scale: 1, duration: 0.16, ease: 'steps(3)' }}, c.start);
+        tl.to(id, {{ opacity: 0, x: 12, duration: 0.10, ease: 'power2.in' }}, Math.max(c.start + 0.22, end - 0.10));
+      }} else if (capStyle === 'type_reveal') {{
+        tl.fromTo(id, {{ opacity: 1, clipPath: 'inset(0 100% 0 0)' }}, {{ opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: 0.28, ease: 'power2.out' }}, c.start);
+        tl.to(id, {{ opacity: 0, y: -8, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.30, end - 0.12));
+      }} else {{
+        tl.fromTo(id, {{ opacity: 0, y: 16, scale: 0.96 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.20, ease: 'back.out(1.4)' }}, c.start);
+        tl.to(id, {{ opacity: 0, y: -10, duration: 0.12, ease: 'power2.in' }}, Math.max(c.start + 0.22, end - 0.12));
+      }}
     }}
 
     renderCanvasAt();
