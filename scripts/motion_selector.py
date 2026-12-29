@@ -1,7 +1,7 @@
 """Anti-homogenization planner for AI explainer videos.
 
 Provides deterministic yet varied selection of:
-- Scene motion profiles (easing, camera motion, transition, kinetic text)
+- Scene motion profiles (easing, camera motion, transition, kinetic text, beat-sync cues)
 - Layout archetypes & cover framing variants
 - Copy/narration diversity rules, hook/ending/transition/CTA rotation & templates
 - Recent-episode history deduplication
@@ -26,6 +26,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "word_pop_stagger",
         "energy": "high",
         "intents": ["hook", "proof", "takeaway"],
+        "beat_sync": {
+            "mode": "downbeat_snap",
+            "pre_roll_ms": 40,
+            "hold_ratio": 0.72,
+            "micro_shake_px": 3,
+            "accent_on_peak": "scale_pulse",
+        },
     },
     {
         "id": "parallax_editorial",
@@ -35,6 +42,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "mask_slide_up",
         "energy": "medium",
         "intents": ["analogy", "mechanism", "overview"],
+        "beat_sync": {
+            "mode": "phrase_glide",
+            "pre_roll_ms": 80,
+            "hold_ratio": 0.80,
+            "micro_shake_px": 0,
+            "accent_on_peak": "layer_drift",
+        },
     },
     {
         "id": "blueprint_scan",
@@ -44,6 +58,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "type_reveal_cursor",
         "energy": "medium",
         "intents": ["mechanism", "architecture", "comparison"],
+        "beat_sync": {
+            "mode": "cadence_tick",
+            "pre_roll_ms": 30,
+            "hold_ratio": 0.76,
+            "micro_shake_px": 1,
+            "accent_on_peak": "node_highlight",
+        },
     },
     {
         "id": "breath_ken_burns",
@@ -53,6 +74,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "fade_lift_gentle",
         "energy": "low",
         "intents": ["reflection", "takeaway", "context"],
+        "beat_sync": {
+            "mode": "breath_swell",
+            "pre_roll_ms": 120,
+            "hold_ratio": 0.88,
+            "micro_shake_px": 0,
+            "accent_on_peak": "glow_breathe",
+        },
     },
     {
         "id": "split_contrast_flip",
@@ -62,6 +90,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "badge_flip_in",
         "energy": "high",
         "intents": ["comparison", "hook", "myth_bust"],
+        "beat_sync": {
+            "mode": "hard_accent_cut",
+            "pre_roll_ms": 20,
+            "hold_ratio": 0.70,
+            "micro_shake_px": 4,
+            "accent_on_peak": "divider_flash",
+        },
     },
     {
         "id": "orbit_focus_drift",
@@ -71,6 +106,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "line_wipe_highlight",
         "energy": "medium",
         "intents": ["analogy", "context", "overview"],
+        "beat_sync": {
+            "mode": "arc_sweep",
+            "pre_roll_ms": 60,
+            "hold_ratio": 0.78,
+            "micro_shake_px": 1,
+            "accent_on_peak": "underline_draw",
+        },
     },
     {
         "id": "staccato_card_rack",
@@ -80,6 +122,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "counter_tick_in",
         "energy": "high",
         "intents": ["proof", "comparison", "takeaway"],
+        "beat_sync": {
+            "mode": "staccato_bar_hit",
+            "pre_roll_ms": 25,
+            "hold_ratio": 0.74,
+            "micro_shake_px": 2,
+            "accent_on_peak": "card_detent",
+        },
     },
     {
         "id": "ink_reveal_editorial",
@@ -89,6 +138,13 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "underline_sweep",
         "energy": "low",
         "intents": ["reflection", "myth_bust", "context"],
+        "beat_sync": {
+            "mode": "caesura_reveal",
+            "pre_roll_ms": 90,
+            "hold_ratio": 0.85,
+            "micro_shake_px": 0,
+            "accent_on_peak": "ink_spread",
+        },
     },
     {
         "id": "telemetry_zoom_cut",
@@ -98,6 +154,61 @@ DEFAULT_MOTION_POOL: list[dict[str, Any]] = [
         "text_anim": "mono_tag_drop",
         "energy": "high",
         "intents": ["architecture", "proof", "hook"],
+        "beat_sync": {
+            "mode": "transient_slice",
+            "pre_roll_ms": 15,
+            "hold_ratio": 0.68,
+            "micro_shake_px": 5,
+            "accent_on_peak": "scanline_snap",
+        },
+    },
+    {
+        "id": "glass_prism_dolly",
+        "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "camera": "dolly_depth_tilt",
+        "transition": "prism_blur_dissolve",
+        "text_anim": "kern_expand_settle",
+        "energy": "medium",
+        "intents": ["hook", "architecture", "takeaway"],
+        "beat_sync": {
+            "mode": "harmonic_drop",
+            "pre_roll_ms": 50,
+            "hold_ratio": 0.81,
+            "micro_shake_px": 1,
+            "accent_on_peak": "specular_sweep",
+        },
+    },
+    {
+        "id": "pendulum_callout_swing",
+        "easing": "cubic-bezier(0.32, 1.28, 0.56, 1)",
+        "camera": "arc_pan_settle",
+        "transition": "pendulum_wipe",
+        "text_anim": "bracket_lock_in",
+        "energy": "medium",
+        "intents": ["comparison", "analogy", "proof"],
+        "beat_sync": {
+            "mode": "meter_swing",
+            "pre_roll_ms": 35,
+            "hold_ratio": 0.77,
+            "micro_shake_px": 2,
+            "accent_on_peak": "bracket_ping",
+        },
+    },
+    {
+        "id": "velvet_spotlight_focus",
+        "easing": "cubic-bezier(0.2, 0.9, 0.3, 1)",
+        "camera": "vignette_push_hold",
+        "transition": "spotlight_iris_cut",
+        "text_anim": "editorial_fade_rise",
+        "energy": "low",
+        "intents": ["myth_bust", "reflection", "takeaway"],
+        "beat_sync": {
+            "mode": "silence_drop_hit",
+            "pre_roll_ms": 70,
+            "hold_ratio": 0.86,
+            "micro_shake_px": 0,
+            "accent_on_peak": "rim_light_pulse",
+        },
     },
 ]
 
@@ -110,6 +221,8 @@ DEFAULT_LAYOUT_ARCHETYPES: list[str] = [
     "timeline_rail",
     "metric_spotlight_grid",
     "quote_and_footnote",
+    "bento_asymmetric",
+    "focus_ring_diagram",
 ]
 
 HOOK_ARCHETYPES: list[str] = [
@@ -120,6 +233,7 @@ HOOK_ARCHETYPES: list[str] = [
     "common_misconception",
     "stress_test_failure",
     "analogy_inversion",
+    "silent_metric_shock",
 ]
 
 ENDING_MODES: list[str] = [
@@ -129,6 +243,7 @@ ENDING_MODES: list[str] = [
     "silent_pause_echo",
     "one_line_tradeoff",
     "next_episode_tease",
+    "counter_check_prompt",
 ]
 
 DEFAULT_COVER_VARIANTS: list[str] = [
@@ -138,6 +253,8 @@ DEFAULT_COVER_VARIANTS: list[str] = [
     "editorial_quote_card",
     "terminal_diff_poster",
     "dual_axis_callout",
+    "swiss_grid_headline",
+    "spotlight_ring_3x4",
 ]
 
 DEFAULT_TRANSITION_POOL: list[str] = [
@@ -150,6 +267,9 @@ DEFAULT_TRANSITION_POOL: list[str] = [
     "slide_stack_over",
     "mask_curtain_wipe",
     "glitch_slice_brief",
+    "prism_blur_dissolve",
+    "pendulum_wipe",
+    "spotlight_iris_cut",
 ]
 
 DEFAULT_COPY_TEMPLATES: dict[str, list[str]] = {
@@ -158,20 +278,24 @@ DEFAULT_COPY_TEMPLATES: dict[str, list[str]] = {
         "如果只看表层指标，{topic}看起来很稳；但一旦遇到{anchor}，差距立刻拉满。",
         "多数人理解{topic}时漏掉了最关键的一步：{anchor}。",
         "把{topic}拆开来看，最反直觉的不是算力，而是{anchor}。",
+        "卡点前先看一个残酷事实：{topic}的瓶颈常在{anchor}。",
     ],
     "bridge": [
         "换个角度看，这就像把{anchor}从黑盒搬到了台面上。",
         "先别急着下结论，我们用一组{anchor}看看它到底卡在哪。",
         "上一层讲完动机，接下来看执行层怎么处理{anchor}。",
+        "节拍切到下一段：把视线锁在{anchor}的跳变点。",
     ],
     "proof": [
         "实测里最扎眼的变化在{anchor}，不是线性提升，而是阶跃。",
         "去掉噪音后只留{anchor}，结论会干净很多。",
+        "对齐时间轴再看{anchor}，峰值和拐点几乎同时出现。",
     ],
     "ending": [
         "下次做{topic}选型时，先问自己一句：{anchor}能不能扛住极限？",
         "记住一条底线：先守住{anchor}，再谈花哨优化。",
         "一句话收尾：{topic}的护城河，藏在{anchor}的取舍里。",
+        "留一个拍点给你：如果只改{anchor}，你会先动哪一刀？",
     ],
 }
 
@@ -204,6 +328,7 @@ class SceneMotionPlan:
     duration_scale: float
     jitter_px: int
     copy_prompt_hint: str = ""
+    beat_sync: dict[str, Any] | None = None
 
 
 @dataclass
@@ -355,6 +480,32 @@ def _pick_avoiding_recent(
     return choices[seed % len(choices)]
 
 
+def _build_beat_sync(
+    profile: dict[str, Any],
+    scene: dict[str, Any],
+    duration_scale: float,
+    beat_cfg: dict[str, Any],
+) -> dict[str, Any]:
+    base_sync = dict(profile.get("beat_sync") or {})
+    bpm = float(beat_cfg.get("default_bpm", 120.0))
+    beats_per_scene = max(1, int(scene.get("beat_count") or beat_cfg.get("beats_per_scene") or 2))
+    beat_interval_ms = round((60000.0 / max(bpm, 1.0)) / duration_scale, 1)
+    cut_on_beat = bool(scene.get("cut_on_beat", beat_cfg.get("cut_on_beat", True)))
+    anchor_cue = str(scene.get("beat_cue") or base_sync.get("mode") or "downbeat_snap")
+
+    return {
+        "mode": anchor_cue,
+        "bpm": bpm,
+        "beats_per_scene": beats_per_scene,
+        "beat_interval_ms": beat_interval_ms,
+        "cut_on_beat": cut_on_beat,
+        "pre_roll_ms": int(base_sync.get("pre_roll_ms", 40)),
+        "hold_ratio": float(base_sync.get("hold_ratio", 0.78)),
+        "micro_shake_px": int(base_sync.get("micro_shake_px", 1)),
+        "accent_on_peak": str(base_sync.get("accent_on_peak", "scale_pulse")),
+    }
+
+
 def plan_episode_variety(
     episode: dict[str, Any],
     *,
@@ -362,9 +513,10 @@ def plan_episode_variety(
     recent_history: Sequence[dict[str, Any]] | None = None,
     max_chars_per_scene: int = 90,
 ) -> EpisodeAntiHomogenizationPlan:
-    """Build a non-repetitive motion, layout, and copy-audit plan for an episode."""
+    """Build a non-repetitive motion, layout, beat-sync, and copy-audit plan."""
     profile = channel_profile or {}
     anti_cfg = profile.get("anti_homogenization") or {}
+    beat_cfg = anti_cfg.get("beat_sync") or {}
 
     episode_id = str(
         episode.get("episode_id")
@@ -448,6 +600,7 @@ def plan_episode_variety(
 
         duration_scale = round(0.90 + ((scene_seed % 21) / 100.0), 2)  # 0.90 .. 1.10
         jitter_px = (scene_seed % 13) - 6  # -6 .. +6
+        beat_sync = _build_beat_sync(chosen_profile, scene, duration_scale, beat_cfg)
 
         prev_profile_id = str(chosen_profile.get("id", "default"))
         prev_layout = chosen_layout
@@ -455,7 +608,7 @@ def plan_episode_variety(
 
         copy_hint = (
             f"intent={intent}; hook={hook_archetype}; "
-            f"layout={chosen_layout}; pacing={duration_scale}x"
+            f"layout={chosen_layout}; beat={beat_sync['mode']}; pacing={duration_scale}x"
         )
 
         planned_scenes.append(
@@ -471,6 +624,7 @@ def plan_episode_variety(
                 duration_scale=duration_scale,
                 jitter_px=jitter_px,
                 copy_prompt_hint=copy_hint,
+                beat_sync=beat_sync,
             )
         )
 
@@ -516,251 +670,12 @@ def record_episode_history(
         "used_layouts": [s.layout_archetype for s in plan.scenes],
         "used_profiles": [s.profile_id for s in plan.scenes],
         "used_transitions": [s.transition for s in plan.scenes],
+        "used_beat_modes": [
+            (s.beat_sync or {}).get("mode", "") for s in plan.scenes
+        ],
     }
     updated = (existing + [entry])[-max_entries:]
     path.write_text(
         json.dumps({"episodes": updated}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-
-
-# ---------------------------------------------------------------------------
-# Backward-compatibility adapter for video_factory.py & studio_server.py
-# Bridges the new anti-homogenization planner (plan_episode_variety) with the
-# legacy slot selection interface (select_for_episode / record_usage / print_report).
-# ---------------------------------------------------------------------------
-
-import copy
-
-FACTORY_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_HISTORY = FACTORY_ROOT / "state" / "usage_history.json"
-DEFAULT_VARIETY_HISTORY = FACTORY_ROOT / "state" / "variety_history.json"
-RECENCY_PENALTIES = [4.0, 2.0, 1.0]
-
-RULES: dict[str, dict[str, tuple[float, list[str]]]] = {
-    "theme": {
-        "cyber_cyan": (1.0, ["moe", "稀疏", "参数", "算力", "多模态", "astra", "数据", "推理", "芯片"]),
-        "violet_pulse": (1.0, ["宪法", "护栏", "安全", "opus", "claude", "伦理", "审查", "隐私", "对齐"]),
-        "amber_forge": (1.0, ["漏洞", "攻防", "cyber", "蜂群", "agent", "防御", "沙箱", "终端", "黑客"]),
-        "emerald_matrix": (1.0, ["本地", "端侧", "消费级", "量化", "显卡", "压缩", "省电", "部署", "30b", "节能", "轻量"]),
-        "crimson_pulse": (1.0, ["警告", "危机", "越狱", "失控", "红线", "攻击", "封锁", "风险", "拦截", "爆发"]),
-        "cobalt_aurora": (1.0, ["未来", "开源", "生态", "协作", "星环", "世界模型", "宇宙", "云端", "内存", "显存"]),
-        "editorial_obsidian": (1.18, ["真相", "拆解", "原理", "思考", "慢思考", "哲学", "逻辑", "拐点", "深度"]),
-        "linear_graphite": (1.18, ["推理", "提速", "架构", "编译", "代码", "工程", "效率", "缓存", "延迟"]),
-        "nordic_slate": (1.15, ["科学", "物理", "世界", "模型", "视频", "视觉", "研究", "实验", "预测"]),
-    },
-    "bg_motion": {
-        "grid_drift": (1.0, ["矩阵", "代码", "数据", "架构", "参数", "管线"]),
-        "radial_breathe": (1.0, ["声音", "呼吸", "感知", "情绪", "节奏", "能量"]),
-        "scanline_sweep": (1.0, ["扫描", "安全", "护栏", "审查", "漏洞", "拦截", "检查"]),
-        "starfield_parallax": (1.1, ["本地", "轻盈", "量化", "部署", "端侧", "飞跃", "显卡", "开源", "生态", "压缩"]),
-        "aurora_waves": (1.1, ["多模态", "世界", "未来", "视觉", "视频", "扩散", "流畅", "连贯", "生态"]),
-        "cyber_hex_drift": (1.1, ["芯片", "矩阵", "量化", "算力", "神经", "稀疏", "架构", "内核"]),
-    },
-    "caption_style": {
-        "spring_pop": (1.0, ["科普", "简单", "拆解", "一眼", "轻松"]),
-        "kinetic_slide": (1.0, ["速度", "毫秒", "运动", "连续", "流", "同步"]),
-        "neon_flip": (1.0, ["护栏", "刹车", "翻转", "防线", "升级", "确认"]),
-        "zoom_punch": (1.0, ["爆发", "蜂群", "十倍", "提速", "漏洞", "震撼"]),
-        "type_reveal": (1.1, ["本地", "量化", "bit", "压缩", "显卡", "命令", "代码", "显存", "终端", "部署"]),
-        "slam_shock": (1.15, ["暴降", "提速", "爆", "3倍", "90%", "80%", "炸裂", "直接", "彻底", "颠覆"]),
-        "glitch_pop": (1.15, ["漏洞", "攻防", "cyber", "越狱", "护栏", "拦截", "黑客", "安全", "警告"]),
-        "whip_snap": (1.18, ["极速", "秒级", "提速", "流畅", "快", "丝滑", "响应"]),
-        "electric_rough": (1.18, ["硬核", "底层", "原理", "算力", "架构", "冲击", "爆发"]),
-    },
-    "fx_preset": {
-        "kinetic_slam": (1.15, ["提速", "暴降", "突破", "3倍", "爆发", "重构", "颠覆", "冲击"]),
-        "rgb_glitch_cut": (1.15, ["安全", "漏洞", "护栏", "cyber", "代码", "越狱", "风险", "拦截"]),
-        "light_sweep_wipe": (1.1, ["未来", "旗舰", "原生", "扩散", "视频", "视觉", "多模态", "世界"]),
-        "iris_zoom_pulse": (1.1, ["雷达", "扫描", "聚焦", "注意", "压缩", "量化", "显微镜", "拆解"]),
-        "laser_draw_frame": (1.2, ["架构", "框架", "模型", "矩阵", "芯片", "量化", "压缩", "双轨", "分层"]),
-        "cyber_scramble_surge": (1.2, ["解密", "代码", "算法", "推理", "解码", "路由", "加密", "蜂群", "token"]),
-    },
-    "s01": {
-        "radar": (1.0, ["扫", "漏洞", "攻防", "cyber", "热点", "监测", "追踪"]),
-        "waveform_burst": (1.0, ["声音", "音频", "运动", "视频", "声学", "语音", "听懂", "频谱"]),
-        "orbit_nodes": (1.0, ["护栏", "生态", "多智能体", "协作", "opus", "安全刹车", "网络"]),
-        "hex_pulse_grid": (1.15, ["本地", "量化", "显卡", "30b", "压缩", "参数", "芯片", "权重", "矩阵", "神经元", "端侧"]),
-    },
-    "s02": {
-        "dense_grid": (1.0, ["全员", "稠密", "矩阵", "代码", "排查", "压力", "过载", "逐行"]),
-        "pipeline_jam": (1.0, ["管线", "抽帧", "串行", "转字", "延迟", "拼接", "事后", "翻ppt"]),
-        "funnel_choke": (1.2, ["显存", "内存", "塞不下", "瓶颈", "带宽", "压缩", "爆显存", "容量", "塞进", "漏斗", "门槛", "卡死"]),
-        "overload_meter": (1.18, ["算力", "成本", "压力", "爆炸", "平方", "功耗", "延迟", "翻倍", "空转", "翻车", "暴涨"]),
-    },
-    "s03": {
-        "router_pods": (1.0, ["路由", "专家", "唤醒", "门控", "分支", "确认", "审查", "选择"]),
-        "dual_stream_fusion": (1.0, ["双流", "双轨", "融合", "同步", "音画", "扫描", "沙箱", "闭环"]),
-        "layered_shield": (1.2, ["量化", "分层", "逐层", "精度", "解压", "保护", "盾", "三层", "核心权重", "蒸馏", "压缩", "剪枝"]),
-        "step_cascade": (1.18, ["三步", "第一步", "步骤", "流程", "拆解", "草稿", "验算", "推演", "回溯", "迭代", "阶段"]),
-    },
-    "s04": {
-        "bar_cards": (1.0, ["提速", "倍", "耗时", "对比", "规模", "参数", "效率"]),
-        "split_metrics": (1.0, ["进化", "跃迁", "从", "变成", "升级", "前后", "机制"]),
-        "radial_gauges": (1.2, ["占比", "%", "压缩率", "省下", "下降", "保留", "显存占用", "精度保留", "节省", "百分比"]),
-        "versus_matrix": (1.18, ["全面", "指标", "实测", "综合", "清单", "能力", "自然", "一致", "安全", "成本", "门槛"]),
-    },
-    "s05": {
-        "orbital_thesis": (1.05, ["未来", "生态", "星环", "世界", "云端", "本地", "时代", "拐点", "智能"]),
-        "editorial_quote": (1.18, ["底层", "逻辑", "思考", "因果", "原理", "理解", "聪明", "拆解", "秘诀"]),
-        "split_verdict": (1.18, ["不再", "告别", "取代", "不是", "而是", "旧", "死磕", "硬扛", "人海"]),
-    },
-    "cover_style": {
-        "split_vs": (1.0, ["vs", "对比", "传统", "旧架构", "进化", "前后", "取代"]),
-        "editorial_magazine": (1.15, ["真相", "为什么", "千万", "揭秘", "拆解", "如何", "怎么", "拐点", "塞进", "趋势", "必看"]),
-        "bento_cards": (1.2, ["%", "占比", "数据", "三大", "提速", "省下", "实测", "量化", "显存", "参数", "倍", "98%", "73%"]),
-        "spotlight_ring": (1.15, ["旗舰", "上线", "登顶", "发布", "核心", "护栏", "安全", "原生", "星环", "cyber", "astra", "opus"]),
-    },
-    "scene_3d_stage": {
-        "stage_plinth_arch": (1.1, ["核心", "硬件", "芯片", "架构", "发布", "旗舰", "本地"]),
-        "stage_orbital_frame": (1.1, ["未来", "星环", "生态", "多模态", "扩散", "网络", "世界"]),
-        "stage_gallery_pillars": (1.1, ["原理", "拆解", "对比", "推理", "效率", "安全", "量化"]),
-    },
-}
-
-
-def load_history(path: Path = DEFAULT_HISTORY) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, list) else []
-    except Exception:
-        return []
-
-
-def _text_of(obj: Any) -> str:
-    if isinstance(obj, str):
-        return obj.lower()
-    if isinstance(obj, dict):
-        return " ".join(_text_of(v) for k, v in obj.items() if k not in ("variant", "theme", "bg_motion", "caption_style"))
-    if isinstance(obj, list):
-        return " ".join(_text_of(v) for v in obj)
-    return str(obj).lower()
-
-
-def _recency_penalty(slot: str, candidate: str, history: list[dict[str, Any]], current_slug: str | None) -> float:
-    recent = [h for h in history if h.get("slug") != current_slug][-len(RECENCY_PENALTIES):]
-    recent_rev = list(reversed(recent))
-    penalty = 0.0
-    for idx, entry in enumerate(recent_rev):
-        if entry.get(slot) == candidate:
-            penalty += RECENCY_PENALTIES[idx]
-    return penalty
-
-
-def _pick_best(slot: str, text: str, history: list[dict[str, Any]], current_slug: str | None) -> tuple[str, float, float, str]:
-    table = RULES[slot]
-    best_key = ""
-    best_final = -1e9
-    best_sem = 0.0
-    best_pen = 0.0
-    best_hits: list[str] = []
-
-    for candidate, (base, keywords) in table.items():
-        hits = [kw for kw in keywords if kw in text]
-        sem = round(base + len(hits) * 1.15, 2)
-        pen = _recency_penalty(slot, candidate, history, current_slug)
-        final = round(sem - pen, 2)
-        if final > best_final:
-            best_final = final
-            best_key = candidate
-            best_sem = sem
-            best_pen = pen
-            best_hits = hits
-
-    reason = f"命中关键词: {', '.join(best_hits[:4])}" if best_hits else "综合低重复度优选"
-    reason += f" (含重复惩罚 -{best_pen:.1f})" if best_pen > 0 else " (近期未使用)"
-    return best_key, best_sem, best_pen, reason
-
-
-def select_for_episode(
-    ep: dict[str, Any],
-    history_path: Path = DEFAULT_HISTORY,
-    force_auto: bool = False,
-) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    resolved = copy.deepcopy(ep)
-    history = load_history(history_path)
-    slug = resolved.get("slug")
-    full_text = _text_of(resolved)
-
-    # Also compute the PR #1 anti-homogenization plan (hook/ending/copy diversity)
-    plan_input = dict(resolved)
-    if "scenes" not in plan_input:
-        plan_input["scenes"] = [
-            resolved[k] for k in ("s01", "s02", "s03", "s04", "s05") if isinstance(resolved.get(k), dict)
-        ]
-    try:
-        profile_path = FACTORY_ROOT / "config" / "channels_profile.json"
-        channel_profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.is_file() else {}
-        recent_variety = load_recent_history(DEFAULT_VARIETY_HISTORY)
-        anti_plan = plan_episode_variety(
-            plan_input,
-            channel_profile=channel_profile,
-            recent_history=recent_variety,
-        )
-        resolved["anti_homogenization_plan"] = asdict(anti_plan)
-    except Exception:
-        anti_plan = None
-
-    slot_specs = [
-        ("theme", full_text, lambda v: resolved.__setitem__("theme", v), lambda: resolved.get("theme")),
-        ("bg_motion", full_text, lambda v: resolved.__setitem__("bg_motion", v), lambda: resolved.get("bg_motion")),
-        ("caption_style", full_text, lambda v: resolved.__setitem__("caption_style", v), lambda: resolved.get("caption_style")),
-        ("s01", _text_of(resolved.get("s01", {})) + " " + str(resolved.get("title", "")).lower(), lambda v: resolved["s01"].__setitem__("variant", v), lambda: resolved.get("s01", {}).get("variant")),
-        ("s02", _text_of(resolved.get("s02", {})), lambda v: resolved["s02"].__setitem__("variant", v), lambda: resolved.get("s02", {}).get("variant")),
-        ("s03", _text_of(resolved.get("s03", {})), lambda v: resolved["s03"].__setitem__("variant", v), lambda: resolved.get("s03", {}).get("variant")),
-        ("s04", _text_of(resolved.get("s04", {})), lambda v: resolved["s04"].__setitem__("variant", v), lambda: resolved.get("s04", {}).get("variant")),
-        ("s05", _text_of(resolved.get("s05", {})), lambda v: resolved["s05"].__setitem__("variant", v), lambda: resolved.get("s05", {}).get("variant")),
-        ("cover_style", full_text, lambda v: resolved.__setitem__("cover_style", v), lambda: resolved.get("cover_style")),
-        ("fx_preset", full_text, lambda v: resolved.__setitem__("fx_preset", v), lambda: resolved.get("fx_preset")),
-        ("scene_3d_stage", full_text, lambda v: resolved.__setitem__("scene_3d_stage", v), lambda: resolved.get("scene_3d_stage")),
-    ]
-
-    report: list[dict[str, Any]] = []
-    for slot, text, setter, getter in slot_specs:
-        current = getter()
-        if force_auto or not current or current == "auto":
-            chosen, sem, pen, reason = _pick_best(slot, text, history, slug)
-            setter(chosen)
-            report.append({"slot": slot, "chosen": chosen, "mode": "auto", "semantic": sem, "penalty": pen, "reason": reason})
-        else:
-            report.append({"slot": slot, "chosen": current, "mode": "pinned", "semantic": 0.0, "penalty": 0.0, "reason": "JSON 手动指定"})
-
-    if anti_plan is not None:
-        report.append({
-            "slot": "hook_archetype",
-            "chosen": anti_plan.hook_archetype,
-            "mode": "variety",
-            "semantic": 0.0,
-            "penalty": 0.0,
-            "reason": f"ending={anti_plan.ending_mode}, cover_variant={anti_plan.cover_variant}",
-        })
-    return resolved, report
-
-
-def record_usage(slug: str, ep: dict[str, Any], history_path: Path = DEFAULT_HISTORY) -> None:
-    history_path.parent.mkdir(parents=True, exist_ok=True)
-    history = [h for h in load_history(history_path) if h.get("slug") != slug]
-    history.append({
-        "slug": slug,
-        "theme": ep.get("theme"),
-        "bg_motion": ep.get("bg_motion"),
-        "caption_style": ep.get("caption_style"),
-        "s01": ep.get("s01", {}).get("variant"),
-        "s02": ep.get("s02", {}).get("variant"),
-        "s03": ep.get("s03", {}).get("variant"),
-        "s04": ep.get("s04", {}).get("variant"),
-        "s05": ep.get("s05", {}).get("variant"),
-        "cover_style": ep.get("cover_style"),
-        "fx_preset": ep.get("fx_preset"),
-        "scene_3d_stage": ep.get("scene_3d_stage"),
-    })
-    history_path.write_text(json.dumps(history[-12:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def print_report(report: list[dict[str, Any]]) -> None:
-    print("[SELECTOR] 智能防同质化动画选择结果：")
-    for row in report:
-        print(f"  - {row['slot']:<14} => {row['chosen']:<22} [{row['mode']}] {row['reason']}")
-
