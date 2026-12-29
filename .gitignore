@@ -1,12 +1,7 @@
 # Generated video/cover builds (huge binary artifacts)
 builds/
 
-# Large local media & fonts (supply locally before rendering)
-assets/bgm/*.mp3
-assets/bgm/*.wav
-assets/bgm/*.m4a
-assets/bgm/*.flac
-assets/bgm/*.ogg
+# Large local fonts & uploaded hero models (supply locally before rendering)
 assets/fonts/*.ttf
 assets/fonts/*.otf
 assets/models/hero/*.glb

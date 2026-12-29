@@ -12,7 +12,7 @@ ai-explainer-factory/
 │   ├── models/        # Sculta 3D 场景辅助舞台 (.glb)
 │   │   └── hero/      # 预留：手动上传 Tripo C 端 .glb 主角模型（已 gitignore）
 │   ├── fonts/         # 需自行放置 NotoSansSC-VF.ttf（已 gitignore）
-│   └── bgm/           # 需自行放置 BGM .mp3（已 gitignore）
+│   └── bgm/           # 已内置默认 BGM（we_never_若如初见.mp3）
 ├── config/
 │   └── channels_profile.json   # 视频号运营画像、合规词库、SEO 与节拍阈值
 ├── episodes/          # 五幕科普剧集 JSON
@@ -30,6 +30,13 @@ ai-explainer-factory/
 ├── start_studio.bat            # Windows 一键启动脚本
 └── WORKFLOW.md                 # 工作流说明
 ```
+
+## 手机端云端出片（GitHub Actions）
+
+打开仓库 → **Actions** → **Generate AI Explainer Video** → **Run workflow**：
+- 在 `topic_choice` 下拉菜单中直接预览并选择 18 个热门中文主题（或选 `auto` 按 `mode` 自动选题 / 配合 `custom_topic`）
+- 默认 `speed=1.1` + `use_bgm=true` + `bgm_volume=0.30`，加速后自动混入 `assets/bgm/we_never_若如初见.mp3`
+- 跑完后在运行页 **Summary** 直接复制短标题与完整发布文案，底部 **Artifacts** 下载 MP4 成片与 3:4 封面
 
 ## 快速启动
 

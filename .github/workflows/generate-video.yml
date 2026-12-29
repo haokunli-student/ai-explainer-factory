@@ -3,8 +3,33 @@ name: Generate AI Explainer Video
 on:
   workflow_dispatch:
     inputs:
+      topic_choice:
+        description: "预览并直接选择选题（选「自动」则按 mode 选题）"
+        required: true
+        type: choice
+        default: "auto｜自动按 mode 选题（或配合自定义主题）"
+        options:
+          - "auto｜自动按 mode 选题（或配合自定义主题）"
+          - "horizon:speculative_decoding_speedup｜大模型推理提速 3 倍：投机解码"
+          - "horizon:kv_cache_compression｜百万长上下文不爆显存：KV Cache 压缩"
+          - "horizon:test_time_compute_scaling｜不堆参数也能变聪明：慢思考新法则"
+          - "horizon:sparse_attention_longctx｜注意力算力暴降 90%：稀疏注意力"
+          - "horizon:diffusion_transformer_video｜视频生成为什么连贯了：DiT 扩散架构"
+          - "horizon:world_model_physics｜AI 开始懂重力与因果：世界模型原理"
+          - "infogap:mcp_agent_protocol_gap｜[信息差] MCP 协议统一 AI 工具接口"
+          - "infogap:grpo_rl_without_critic｜[信息差] GRPO 强化学习省显存秘诀"
+          - "infogap:local_whisper_asr_realtime｜[信息差] 端侧离线语音转写提速 10 倍"
+          - "infogap:flash_attention_hbm_sram｜[信息差] FlashAttention 绕开显存墙"
+          - "infogap:rag_vs_long_context_gap｜[信息差] 百万窗口下为何还用混合 RAG"
+          - "infogap:small_vlm_edge_ocr｜[信息差] 2B 轻量视觉模型替代老 OCR"
+          - "findskills:obra_superpowers｜[技能榜#1] Superpowers 全流程开发框架"
+          - "findskills:mattpocock_skills｜[技能榜#2] mattpocock/skills 实战技能库"
+          - "findskills:affaan_ecc_harness｜[技能榜#3] ECC Agent 性能与记忆系统"
+          - "findskills:anthropics_official_skills｜[技能榜#4] Anthropic 官方 Skills"
+          - "findskills:awesome_llm_apps_skills｜[技能榜#5] Awesome LLM Apps 合集"
+          - "findskills:taste_skill_anti_slop｜[技能榜#6] Taste-Skill 干掉 AI 塑料感"
       mode:
-        description: "选题模式"
+        description: "自动选题模式（仅 topic_choice=auto 时生效）"
         required: true
         type: choice
         default: horizon
@@ -13,13 +38,8 @@ on:
           - infogap
           - findskills
           - custom
-      episode_slug:
-        description: "指定已有剧集 slug（留空则按 mode 自动选题）"
-        required: false
-        type: string
-        default: ""
       custom_topic:
-        description: "自定义主题（仅 mode=custom 时生效）"
+        description: "自定义主题（仅 mode=custom 且 topic_choice=auto 时生效）"
         required: false
         type: string
         default: ""
@@ -46,6 +66,21 @@ on:
         options:
           - "1.1"
           - "1.0"
+      use_bgm:
+        description: "加速后自动混入仓库 BGM（we_never_若如初见.mp3）"
+        required: false
+        type: boolean
+        default: true
+      bgm_volume:
+        description: "BGM 音量比例（默认 0.30 即 30%）"
+        required: false
+        type: choice
+        default: "0.30"
+        options:
+          - "0.30"
+          - "0.20"
+          - "0.40"
+          - "0.15"
       scene_3d:
         description: "启用 Sculta 3D 舞台背景（CPU 渲染较慢）"
         required: false
@@ -101,13 +136,13 @@ jobs:
             curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" \
               -o assets/fonts/NotoSansSC-VF.ttf
           fi
-          ls -lh assets/fonts/NotoSansSC-VF.ttf
+          ls -lh assets/fonts/NotoSansSC-VF.ttf assets/bgm/
 
       - name: Resolve episode JSON
         id: ep
         env:
+          TOPIC_CHOICE: ${{ inputs.topic_choice }}
           MODE: ${{ inputs.mode }}
-          EP_SLUG: ${{ inputs.episode_slug }}
           CUSTOM_TOPIC: ${{ inputs.custom_topic }}
           CUSTOM_METRIC: ${{ inputs.custom_metric }}
           VOICE: ${{ inputs.voice }}
@@ -117,21 +152,38 @@ jobs:
           sys.path.insert(0, "scripts")
           import horizon_pipeline
 
-          ep_slug = os.environ.get("EP_SLUG", "").strip()
+          choice = os.environ.get("TOPIC_CHOICE", "auto").strip()
           mode = os.environ.get("MODE", "horizon").strip()
           voice = os.environ.get("VOICE", "zh-CN-YunxiNeural").strip()
+          key = choice.split("｜", 1)[0].strip()
 
-          if ep_slug:
-              ep_path = pathlib.Path("episodes") / f"{ep_slug}.json"
-              if not ep_path.is_file():
-                  raise SystemExit(f"Episode not found: {ep_path}")
-              slug = ep_slug
-              title = json.loads(ep_path.read_text(encoding="utf-8")).get("title", slug)
+          ep_data = None
+          if key and key != "auto" and ":" in key:
+              src, tid = key.split(":", 1)
+              if src == "infogap":
+                  cands = horizon_pipeline.AWESOME_INFO_GAP_POOL
+                  topic = next((c for c in cands if c["id"] == tid), None)
+                  if not topic:
+                      raise SystemExit(f"InfoGap topic not found: {tid}")
+                  ep_data = horizon_pipeline.build_episode_json(topic, voice=voice)
+              elif src == "findskills":
+                  cands = horizon_pipeline.fetch_findskills_candidates(include_live=False, limit=14)
+                  topic = next((c for c in cands if c["id"] == tid), None)
+                  if not topic:
+                      raise SystemExit(f"FindSkills topic not found: {tid}")
+                  wf, _ = horizon_pipeline.select_skill_workflow(topic)
+                  ep_data = horizon_pipeline.build_episode_json(topic, voice=voice, workflow=wf)
+              else:
+                  cands = horizon_pipeline.CURATED_POOL
+                  topic = next((c for c in cands if c["id"] == tid), None)
+                  if not topic:
+                      raise SystemExit(f"Horizon topic not found: {tid}")
+                  ep_data = horizon_pipeline.build_episode_json(topic, voice=voice)
           else:
               if mode == "custom":
                   ct = os.environ.get("CUSTOM_TOPIC", "").strip()
                   if not ct:
-                      raise SystemExit("custom_topic is required when mode=custom")
+                      raise SystemExit("custom_topic is required when mode=custom and topic_choice=auto")
                   topic = {
                       "title": ct,
                       "metric": os.environ.get("CUSTOM_METRIC", "").strip(),
@@ -149,11 +201,12 @@ jobs:
               else:
                   cands = horizon_pipeline.fetch_horizon_candidates(include_live=False)
                   ep_data = horizon_pipeline.build_episode_json(cands[0], voice=voice)
-              slug = ep_data["slug"]
-              title = ep_data["title"]
-              ep_path = pathlib.Path("episodes") / f"{slug}.json"
-              ep_path.parent.mkdir(parents=True, exist_ok=True)
-              ep_path.write_text(json.dumps(ep_data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          slug = ep_data["slug"]
+          title = ep_data["title"]
+          ep_path = pathlib.Path("episodes") / f"{slug}.json"
+          ep_path.parent.mkdir(parents=True, exist_ok=True)
+          ep_path.write_text(json.dumps(ep_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
           print(f"Resolved episode: {ep_path} ({title})")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -167,16 +220,24 @@ jobs:
           EP_PATH: ${{ steps.ep.outputs.path }}
           EP_SLUG: ${{ steps.ep.outputs.slug }}
           SPEED: ${{ inputs.speed }}
+          USE_BGM: ${{ inputs.use_bgm }}
+          BGM_VOLUME: ${{ inputs.bgm_volume }}
           SCENE_3D: ${{ inputs.scene_3d }}
           RUN_CHECK: ${{ inputs.run_check }}
         run: |
-          ARGS=("$EP_PATH" "--auto-select" "--cover" "--render" "--speed" "$SPEED" "--bgm" "none" "--no-history")
+          ARGS=("$EP_PATH" "--auto-select" "--cover" "--render" "--speed" "$SPEED" "--no-history")
+          if [ "$USE_BGM" = "true" ]; then
+            ARGS+=("--bgm" "auto" "--bgm-volume" "$BGM_VOLUME")
+          else
+            ARGS+=("--bgm" "none")
+          fi
           if [ "$RUN_CHECK" = "true" ]; then
             ARGS+=("--check")
           fi
           if [ "$SCENE_3D" = "true" ]; then
             ARGS+=("--scene-3d")
           fi
+          echo "Running: python scripts/video_factory.py ${ARGS[*]}"
           python scripts/video_factory.py "${ARGS[@]}"
           ls -lh "builds/$EP_SLUG/output/"
 
@@ -185,6 +246,9 @@ jobs:
           EP_PATH: ${{ steps.ep.outputs.path }}
           EP_SLUG: ${{ steps.ep.outputs.slug }}
           EP_TITLE: ${{ steps.ep.outputs.title }}
+          USE_BGM: ${{ inputs.use_bgm }}
+          BGM_VOLUME: ${{ inputs.bgm_volume }}
+          SPEED: ${{ inputs.speed }}
         run: |
           OUT_DIR="builds/$EP_SLUG/output"
           python scripts/channels_ops.py "$EP_PATH" > "$OUT_DIR/channels_ops.txt"
@@ -194,8 +258,10 @@ jobs:
           import channels_ops
           ep_data = json.loads(pathlib.Path(os.environ["EP_PATH"]).read_text(encoding="utf-8"))
           pack = channels_ops.generate_channels_pack(ep_data.get("title", ""), ep_data=ep_data)
+          bgm_info = f"已混入 BGM（音量 {int(float(os.environ['BGM_VOLUME'])*100)}%）" if os.environ.get("USE_BGM") == "true" else "无 BGM"
           print(f"## 🎬 成片已生成：`{os.environ['EP_SLUG']}`")
-          print(f"**主题**：{os.environ['EP_TITLE']}\n")
+          print(f"**主题**：{os.environ['EP_TITLE']}")
+          print(f"**音频**：{os.environ['SPEED']}x 倍速 · {bgm_info}\n")
           print(f"- 合规门禁 (Easel)：{pack['quality_gate']['verdict']}")
           print(f"- 搜一搜 SEO (Easel)：{pack['seo_audit']['score']}")
           print(f"- 五幕节拍 (ViMax)：{pack['pacing_check']['score']}\n")
