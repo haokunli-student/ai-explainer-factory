@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Explainer Factory — 动画素材库预览 (24 Procedural Canvas + CSS FX)</title>
+  <link rel="stylesheet" href="../assets/css/explainer_fx.css" />
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --secondary: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.active, button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.beat-btn {
+      background: linear-gradient(90deg, #0284c7, #d97706);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card canvas {
+      width: 100%;
+      height: 170px;
+      display: block;
+      background: #070b14;
+    }
+    .meta {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta code {
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 class="fx-holo-shimmer">AI Explainer Procedural Animations (24 Presets)</h1>
+      <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+        点击卡片按钮可复制 <code>anim_id</code>；点击 Beat Pulse 可测试鼓点联动响应
+      </div>
+    </div>
+    <div class="controls">
+      <button class="beat-btn" id="beatBtn">Beat Pulse</button>
+      <button id="autoBeatBtn">Auto 120 BPM: OFF</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+  <div class="toast" id="toast">已复制</div>
+
+  <script src="../assets/js/procedural_animations.js"></script>
+  <script>
+    const grid = document.getElementById("grid");
+    const toast = document.getElementById("toast");
+    const handles = [];
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1300);
+    }
+
+    const ids = window.ProceduralAnimations.list();
+    ids.forEach((id) => {
+      const card = document.createElement("div");
+      card.className = "card fx-card-stack-deal";
+      const canvas = document.createElement("canvas");
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const code = document.createElement("code");
+      code.textContent = id;
+      const copyBtn = document.createElement("button");
+      copyBtn.textContent = "复制 ID";
+      copyBtn.onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(id);
+        showToast("已复制: " + id);
+      };
+      meta.appendChild(code);
+      meta.appendChild(copyBtn);
+      card.appendChild(canvas);
+      card.appendChild(meta);
+      grid.appendChild(card);
+
+      handles.push(window.ProceduralAnimations.mount(canvas, id));
+    });
+
+    function fireBeat() {
+      handles.forEach((h) => h.triggerBeat(1.15));
+    }
+
+    document.getElementById("beatBtn").onclick = fireBeat;
+    let timer = null;
+    const autoBtn = document.getElementById("autoBeatBtn");
+    autoBtn.onclick = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        autoBtn.textContent = "Auto 120 BPM: OFF";
+        autoBtn.classList.remove("active");
+      } else {
+        timer = setInterval(fireBeat, 500);
+        autoBtn.textContent = "Auto 120 BPM: ON";
+        autoBtn.classList.add("active");
+      }
+    };
+  </script>
+</body>
+</html>

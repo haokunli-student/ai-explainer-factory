@@ -1,0 +1,142 @@
+/* Curated Micro-Animation & Kinetic Typography Library for AI Explainer Factory
+ * Complements animate.min.css and magic.min.css with explainer-specific keyframes.
+ */
+
+@keyframes fxKineticSlam {
+  0% { opacity: 0; transform: scale(1.65) translateY(-18px); filter: blur(6px); }
+  65% { opacity: 1; transform: scale(0.96) translateY(2px); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fxMaskSlideUp {
+  0% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translateY(22px); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+
+@keyframes fxScanBeam {
+  0% { transform: translateY(-110%); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { transform: translateY(110%); opacity: 0; }
+}
+
+@keyframes fxGlitchJitter {
+  0%, 100% { transform: translate(0, 0); text-shadow: none; }
+  20% { transform: translate(-2px, 1px); text-shadow: 2px 0 #38bdf8, -2px 0 #ef4444; }
+  40% { transform: translate(2px, -1px); text-shadow: -2px 0 #f59e0b, 2px 0 #38bdf8; }
+  60% { transform: translate(-1px, 0); text-shadow: 1px 0 #22c55e; }
+}
+
+@keyframes fxHoloShimmer {
+  0% { background-position: -200% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes fxPulseRing {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes fxFloatParallax {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes fxBadgePop {
+  0% { opacity: 0; transform: scale(0.5) rotate(-6deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes fxCardStackDeal {
+  0% { opacity: 0; transform: translate3d(40px, 24px, 0) rotate(5deg) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+}
+
+@keyframes fxUnderlineSweep {
+  0% { transform: scaleX(0); transform-origin: left center; }
+  100% { transform: scaleX(1); transform-origin: left center; }
+}
+
+@keyframes fxTypeCaret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes fxBeatThump {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fxSpotlightSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes fxOrbitSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.fx-kinetic-slam { animation: fxKineticSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fx-mask-slide-up { animation: fxMaskSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.fx-glitch-jitter { animation: fxGlitchJitter 0.35s steps(2, end) infinite; }
+.fx-float-parallax { animation: fxFloatParallax 3.2s ease-in-out infinite; }
+.fx-badge-pop { animation: fxBadgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.fx-card-stack-deal { animation: fxCardStackDeal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fx-beat-thump { animation: fxBeatThump 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.fx-orbit-spin { animation: fxOrbitSpin 8s linear infinite; }
+.fx-type-caret { animation: fxTypeCaret 0.85s steps(1, end) infinite; }
+
+.fx-holo-shimmer {
+  background: linear-gradient(110deg, #38bdf8 20%, #f8fafc 45%, #f59e0b 65%, #38bdf8 85%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fxHoloShimmer 3.2s linear infinite;
+}
+
+.fx-pulse-ring {
+  position: relative;
+}
+.fx-pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  animation: fxPulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.fx-underline-sweep {
+  position: relative;
+  display: inline-block;
+}
+.fx-underline-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b);
+  animation: fxUnderlineSweep 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.fx-spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.fx-spotlight-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  animation: fxSpotlightSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
