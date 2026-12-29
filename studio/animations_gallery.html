@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Explainer Factory · 24 套程序化动画动效库</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --secondary: #f59e0b;
+      --emerald: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    header {
+      max-width: 1280px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      height: 170px;
+      background: radial-gradient(circle at 50% 45%, #111c33 0%, #070b14 100%);
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .meta {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    .desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0ea5e9;
+      color: #031525;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI Explainer Factory · 24 套程序化动画动效库</h1>
+      <div class="sub">零外部素材 · 纯 Canvas2D / SVG 实时绘制 · 点击卡片可复制 anim_id 写入 episode JSON</div>
+    </div>
+    <div class="controls">
+      <select id="catFilter">
+        <option value="all">全部分类 (24)</option>
+      </select>
+      <button id="beatToggle" class="active">节拍脉冲 Beat Sync: ON</button>
+    </div>
+  </header>
+  <main class="grid" id="grid"></main>
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const PRESETS = [
+      { id: "neural_token_stream", cat: "flow", desc: "粒子流与拖尾，适合开场 Hook 与数据吞吐" },
+      { id: "attention_heatmap_pulse", cat: "data", desc: "8x8 注意力热力图脉冲，适合证据/机制" },
+      { id: "kv_cache_ring_buffer", cat: "architecture", desc: "环形缓存槽位轮转与淘汰闪烁" },
+      { id: "vector_orbit_clusters", cat: "geometry", desc: "语义向量簇轨道漂移，适合类比/嵌入" },
+      { id: "gradient_descent_contour", cat: "math", desc: "等高线梯度下降轨迹与步进落点" },
+      { id: "speculative_draft_verify", cat: "timeline", desc: "草稿 Token 并行生成与验收绿条" },
+      { id: "quantization_staircase", cat: "comparison", desc: "连续曲线与阶梯量化对照" },
+      { id: "sparse_mask_matrix", cat: "data", desc: "稀疏掩码块扫描线，适合长上下文" },
+      { id: "bezier_morph_ribbon", cat: "editorial", desc: "三层贝塞尔流体丝带，适合过渡与金句" },
+      { id: "radar_metric_sweep", cat: "proof", desc: "五维雷达扫描，适合基准评测对比" },
+      { id: "diff_hunk_highlighter", cat: "code", desc: "红绿 Diff 代码块逐行高亮" },
+      { id: "pendulum_tradeoff_balance", cat: "metaphor", desc: "天平摆动权衡，适合取舍与对比" },
+      { id: "diffusion_denoise_grid", cat: "generative", desc: "噪点到清晰结构的对角去噪波" },
+      { id: "moe_router_switchboard", cat: "architecture", desc: "MoE 路由门控激活 Top-K 专家节点" },
+      { id: "agent_tool_call_graph", cat: "workflow", desc: "Agent 规划-工具调用-校验多跳脉冲图" },
+      { id: "context_window_sliding_lens", cat: "mechanism", desc: "上下文滑动窗口聚光灯与旧词淡出" },
+      { id: "rag_retrieval_beam", cat: "data", desc: "查询向量向 Top-K 文档分片发射检索光束" },
+      { id: "transformer_layer_stack", cat: "architecture", desc: "等轴堆叠 Transformer 层与残差跳连弧" },
+      { id: "rlhf_reward_pendulum", cat: "metaphor", desc: "RLHF 奖励指针阻尼回中校准" },
+      { id: "loss_landscape_wave", cat: "math", desc: "2.5D 线框损失曲面与波动地形" },
+      { id: "kinetic_shockwave_ring", cat: "beat_sync", desc: "节拍同步冲击波与径向火花，适合卡点" },
+      { id: "cyber_hud_reticle", cat: "editorial", desc: "双环旋转战术 HUD 准星与刻度" },
+      { id: "split_screen_benchmark_bars", cat: "comparison", desc: "左右分屏竞速柱状图与增量对照" },
+      { id: "typewriter_diff_terminal", cat: "code", desc: "终端流式输出 Diff 与 PASS 徽章" }
+    ];
+
+    const catFilter = document.getElementById("catFilter");
+    const beatToggle = document.getElementById("beatToggle");
+    const grid = document.getElementById("grid");
+    const toast = document.getElementById("toast");
+    let beatOn = true;
+
+    const cats = [...new Set(PRESETS.map(p => p.cat))];
+    cats.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catFilter.appendChild(opt);
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1300);
+    }
+
+    const canvases = [];
+    function renderCards(filterCat = "all") {
+      grid.innerHTML = "";
+      canvases.length = 0;
+      const list = filterCat === "all" ? PRESETS : PRESETS.filter(p => p.cat === filterCat);
+      list.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="stage"><canvas width="340" height="170"></canvas></div>
+          <div class="meta">
+            <div class="row">
+              <span class="title">${p.id}</span>
+              <span class="pill">${p.cat}</span>
+            </div>
+            <div class="desc">${p.desc}</div>
+          </div>`;
+        card.addEventListener("click", () => {
+          navigator.clipboard?.writeText(p.id);
+          showToast(`已复制 anim_id: ${p.id}`);
+        });
+        grid.appendChild(card);
+        canvases.push({ id: p.id, ctx: card.querySelector("canvas").getContext("2d") });
+      });
+    }
+
+    function drawPreset(ctx, id, w, h, t, beat) {
+      const cx = w / 2, cy = h / 2;
+      const pulse = 1 + beat * 0.16;
+      const accent = "#38bdf8", sec = "#f59e0b", ok = "#22c55e", err = "#ef4444";
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      if (id === "neural_token_stream") {
+        for (let i = 0; i < 28; i++) {
+          const x = ((t * 90 + i * 29) % (w + 40)) - 20;
+          const y = cy + Math.sin(x * 0.035 + i) * 42;
+          ctx.fillStyle = i % 3 === 0 ? sec : accent;
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath(); ctx.arc(x, y, 3.2 * pulse, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (id === "attention_heatmap_pulse") {
+        const n = 7, s = 15, ox = cx - (n * s) / 2, oy = cy - (n * s) / 2;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+          const v = (Math.sin(t * 2.6 + r * 0.7 - c * 0.5) + 1) * 0.5;
+          ctx.fillStyle = v > 0.7 ? sec : accent;
+          ctx.globalAlpha = 0.15 + v * 0.8;
+          ctx.fillRect(ox + c * s, oy + r * s, s - 3, s - 3);
+        }
+      } else if (id === "kv_cache_ring_buffer") {
+        const slots = 12, rad = 52;
+        const head = Math.floor(t * 5) % slots;
+        for (let i = 0; i < slots; i++) {
+          const a = (i / slots) * Math.PI * 2 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, i === head ? 7 * pulse : 5, 0, Math.PI * 2);
+          ctx.fillStyle = i === head ? sec : accent;
+          ctx.globalAlpha = i === head ? 1 : 0.35;
+          ctx.fill();
+        }
+      } else if (id === "vector_orbit_clusters") {
+        for (let k = 0; k < 4; k++) {
+          const kx = cx + Math.cos(k * 1.57 + t * 0.5) * 62;
+          const ky = cy + Math.sin(k * 1.57 + t * 0.5) * 34;
+          for (let j = 0; j < 7; j++) {
+            const a = j * 0.9 + t * 1.6;
+            ctx.fillStyle = k % 2 ? sec : accent;
+            ctx.globalAlpha = 0.7;
+            ctx.beginPath(); ctx.arc(kx + Math.cos(a) * 14, ky + Math.sin(a) * 14, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else if (id === "gradient_descent_contour") {
+        for (let i = 1; i <= 5; i++) {
+          ctx.beginPath(); ctx.ellipse(cx, cy, i * 24, i * 13, 0.25, 0, Math.PI * 2);
+          ctx.strokeStyle = accent; ctx.globalAlpha = 0.25 + i * 0.1; ctx.stroke();
+        }
+        const p = (t * 0.45) % 1;
+        const bx = cx + (1 - p) * 95 * Math.cos(p * 8);
+        const by = cy + (1 - p) * 52 * Math.sin(p * 8);
+        ctx.fillStyle = sec; ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(bx, by, 5.5 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (id === "speculative_draft_verify") {
+        const n = 6, bw = 36, ox = cx - (n * 44) / 2;
+        const step = (t * 2.2) % (n + 1);
+        for (let i = 0; i < n; i++) {
+          ctx.fillStyle = i < step ? (i === 4 ? err : ok) : "#334155";
+          ctx.globalAlpha = 0.9;
+          ctx.fillRect(ox + i * 44, cy - 12, bw, 24);
+        }
+      } else if (id === "quantization_staircase") {
+        ctx.beginPath(); ctx.strokeStyle = "#64748b";
+        for (let x = 40; x < w - 40; x += 4) {
+          const y = cy + Math.sin((x - 40) * 0.03 + t) * 44;
+          x === 40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.beginPath(); ctx.strokeStyle = sec; ctx.lineWidth = 2.2;
+        for (let x = 40; x < w - 40; x += 14) {
+          const y = cy + Math.round(Math.sin((x - 40) * 0.03 + t) * 3) * 14;
+          x === 40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (id === "sparse_mask_matrix") {
+        const n = 8, s = 14, ox = cx - (n * s) / 2, oy = cy - (n * s) / 2;
+        const scan = Math.floor(t * 4) % n;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+          const keep = (r + c) % 3 === 0 || r === c;
+          ctx.fillStyle = r === scan ? sec : (keep ? accent : "#1e293b");
+          ctx.globalAlpha = keep || r === scan ? 0.9 : 0.3;
+          ctx.fillRect(ox + c * s, oy + r * s, s - 3, s - 3);
+        }
+      } else if (id === "bezier_morph_ribbon") {
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath(); ctx.strokeStyle = k === 1 ? sec : accent; ctx.lineWidth = 2.4;
+          ctx.globalAlpha = 0.55 + k * 0.15;
+          for (let x = 20; x <= w - 20; x += 8) {
+            const y = cy + Math.sin(x * 0.025 + t * 2 + k * 1.1) * (24 + k * 8);
+            x === 20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      } else if (id === "radar_metric_sweep") {
+        for (let r = 18; r <= 62; r += 14) {
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = "#334155"; ctx.stroke();
+        }
+        const a = t * 2.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, 62, a, a + 0.55); ctx.closePath();
+        ctx.fillStyle = accent; ctx.globalAlpha = 0.28; ctx.fill();
+      } else if (id === "diff_hunk_highlighter" || id === "typewriter_diff_terminal") {
+        ctx.fillStyle = "#090f1d"; ctx.strokeStyle = "#1e293b";
+        ctx.fillRect(42, 22, w - 84, h - 44); ctx.strokeRect(42, 22, w - 84, h - 44);
+        const prog = (t * 2.4) % 7;
+        for (let i = 0; i < 6; i++) {
+          const bw = Math.max(0, Math.min(1, prog - i * 0.7)) * (110 + (i * 31) % 90);
+          ctx.fillStyle = i % 3 === 1 ? ok : (i % 3 === 2 ? err : accent);
+          ctx.fillRect(58, 36 + i * 18, bw, 9);
+        }
+      } else if (id === "pendulum_tradeoff_balance" || id === "rlhf_reward_pendulum") {
+        const tilt = Math.sin(t * 2.4) * 0.24;
+        ctx.translate(cx, cy + 16); ctx.rotate(tilt);
+        ctx.strokeStyle = accent; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-78, 0); ctx.lineTo(78, 0); ctx.stroke();
+        ctx.fillStyle = sec; ctx.beginPath(); ctx.arc(-78, 0, 8 * pulse, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ok; ctx.beginPath(); ctx.arc(78, 0, 8 * pulse, 0, Math.PI * 2); ctx.fill();
+      } else if (id === "diffusion_denoise_grid") {
+        const g = 10, s = 11, ox = cx - (g * s) / 2, oy = cy - (g * s) / 2;
+        const wv = (Math.sin(t * 2) + 1) * 0.5;
+        for (let r = 0; r < g; r++) for (let c = 0; c < g; c++) {
+          const clean = Math.max(0, Math.min(1, (wv * 1.4 - (r + c) / (2 * g)) * 2.4));
+          const jx = (1 - clean) * Math.sin(r * 9 + c * 5 + t * 10) * 4;
+          ctx.fillStyle = clean > 0.5 ? accent : sec;
+          ctx.globalAlpha = 0.25 + clean * 0.72;
+          ctx.fillRect(ox + c * s + jx, oy + r * s, s - 2, s - 2);
+        }
+      } else if (id === "moe_router_switchboard") {
+        const active = Math.floor(t * 2) % 5;
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(62, cy, 12, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 5; i++) {
+          const ey = 28 + i * 28;
+          const on = i === active || i === (active + 2) % 5;
+          ctx.beginPath(); ctx.moveTo(74, cy); ctx.lineTo(w - 76, ey);
+          ctx.strokeStyle = on ? sec : "#334155"; ctx.lineWidth = on ? 2.4 : 1; ctx.stroke();
+          ctx.fillStyle = on ? sec : "#1e293b"; ctx.fillRect(w - 74, ey - 8, 38, 16);
+        }
+      } else if (id === "agent_tool_call_graph") {
+        const pts = [[64, cy], [cx, 44], [cx, h - 44], [w - 64, cy]];
+        const edges = [[0,1],[0,2],[1,3],[2,3]];
+        edges.forEach(([a,b], idx) => {
+          ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
+          const p = (t * 0.8 + idx * 0.25) % 1;
+          const px = pts[a][0] + (pts[b][0] - pts[a][0]) * p;
+          const py = pts[a][1] + (pts[b][1] - pts[a][1]) * p;
+          ctx.fillStyle = sec; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+        });
+        pts.forEach(([x, y]) => {
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (id === "context_window_sliding_lens") {
+        const n = 16, cw = 16, ox = cx - (n * cw) / 2;
+        const head = (t * 3.2) % (n - 5);
+        for (let i = 0; i < n; i++) {
+          const inside = i >= head && i <= head + 5;
+          ctx.fillStyle = inside ? accent : "#475569";
+          ctx.globalAlpha = inside ? 0.95 : 0.25;
+          ctx.fillRect(ox + i * cw, cy - (inside ? 22 : 12), cw - 3, inside ? 44 : 24);
+        }
+        ctx.strokeStyle = sec; ctx.lineWidth = 2; ctx.globalAlpha = 1;
+        ctx.strokeRect(ox + head * cw - 2, cy - 28, 6 * cw, 56);
+      } else if (id === "rag_retrieval_beam") {
+        ctx.fillStyle = sec; ctx.beginPath(); ctx.arc(54, cy, 10 * pulse, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 7; i++) {
+          const y = 24 + i * 20;
+          const hit = Math.sin(t * 2.5 + i * 1.4) > 0.35;
+          ctx.beginPath(); ctx.moveTo(64, cy); ctx.lineTo(w - 72, y);
+          ctx.strokeStyle = hit ? accent : "#1e293b"; ctx.lineWidth = hit ? 2.2 : 1; ctx.stroke();
+          ctx.fillStyle = hit ? ok : "#334155"; ctx.fillRect(w - 70, y - 5, 34, 10);
+        }
+      } else if (id === "transformer_layer_stack") {
+        for (let i = 0; i < 5; i++) {
+          const y = h - 34 - i * 24;
+          const glow = Math.floor(t * 3) % 5 === i;
+          ctx.beginPath();
+          ctx.moveTo(cx - 72, y); ctx.lineTo(cx, y - 14); ctx.lineTo(cx + 72, y); ctx.lineTo(cx, y + 14); ctx.closePath();
+          ctx.fillStyle = glow ? sec : accent; ctx.globalAlpha = glow ? 0.55 : 0.16; ctx.fill();
+          ctx.strokeStyle = glow ? sec : accent; ctx.globalAlpha = 0.85; ctx.stroke();
+        }
+      } else if (id === "loss_landscape_wave") {
+        for (let r = 0; r < 7; r++) {
+          ctx.beginPath();
+          for (let x = 36; x <= w - 36; x += 6) {
+            const nx = (x - cx) / 110;
+            const y = 44 + r * 14 + Math.sin(nx * 3.5 + t * 2 + r * 0.5) * 14;
+            x === 36 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = r % 2 ? sec : accent; ctx.globalAlpha = 0.3 + r * 0.1; ctx.stroke();
+        }
+      } else if (id === "kinetic_shockwave_ring") {
+        for (let i = 0; i < 5; i++) {
+          const p = (t * 0.9 + i * 0.2) % 1;
+          ctx.beginPath(); ctx.arc(cx, cy, p * 74 * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = i % 2 ? sec : accent; ctx.globalAlpha = 1 - p; ctx.lineWidth = 2.6; ctx.stroke();
+        }
+      } else if (id === "cyber_hud_reticle") {
+        ctx.translate(cx, cy);
+        ctx.rotate(t * 0.8);
+        ctx.strokeStyle = accent; ctx.setLineDash([12, 8]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.stroke();
+        ctx.rotate(-t * 1.9);
+        ctx.strokeStyle = sec; ctx.setLineDash([5, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, 34 * pulse, 0, Math.PI * 2); ctx.stroke();
+      } else if (id === "split_screen_benchmark_bars") {
+        const p = Math.min(1, (t % 2.2) / 1.2);
+        for (let i = 0; i < 4; i++) {
+          const y = 34 + i * 28;
+          ctx.fillStyle = "#64748b"; ctx.fillRect(cx - 8 - (40 + i * 12) * p, y, (40 + i * 12) * p, 16);
+          ctx.fillStyle = accent; ctx.fillRect(cx + 8, y, (68 + i * 16) * p * pulse, 16);
+        }
+      }
+      ctx.restore();
+    }
+
+    catFilter.addEventListener("change", () => renderCards(catFilter.value));
+    beatToggle.addEventListener("click", () => {
+      beatOn = !beatOn;
+      beatToggle.classList.toggle("active", beatOn);
+      beatToggle.textContent = `节拍脉冲 Beat Sync: ${beatOn ? "ON" : "OFF"}`;
+    });
+
+    renderCards("all");
+    function tick(now) {
+      const t = now * 0.001;
+      const beat = beatOn ? Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 6) : 0;
+      canvases.forEach(({ id, ctx }) => drawPreset(ctx, id, 340, 170, t, beat));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
