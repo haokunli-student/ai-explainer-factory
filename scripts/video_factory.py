@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -41,7 +42,23 @@ GSAP_PLUGINS = [
     "CustomEase.min.js",
     "EasePack.min.js",
 ]
-HF_CLI = r"C:\Users\Haokun LI\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
+HF_CLI = os.environ.get("HF_CLI") or r"C:\Users\Haokun LI\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
+
+
+def _hf_cmd(*args: str) -> list[str]:
+    if pathlib.Path(HF_CLI).is_file():
+        return ["node", HF_CLI, *args]
+    if shutil.which("hyperframes"):
+        return ["hyperframes", *args]
+    return ["npx", "--yes", "hyperframes", *args]
+
+
+def _edge_tts_cmd(*args: str) -> list[str]:
+    if shutil.which("edge-tts"):
+        return ["edge-tts", *args]
+    if shutil.which("uvx"):
+        return ["uvx", "--from", "edge-tts", "edge-tts", *args]
+    return [sys.executable, "-m", "edge_tts", *args]
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import motion_selector  # noqa: E402
@@ -299,7 +316,7 @@ def stage_audio(ep: dict, build_dir: pathlib.Path, reuse_audio: bool = False) ->
         seg_mp3, seg_vtt, seg_wav = audio_dir / f"{sid}.mp3", audio_dir / f"{sid}.vtt", audio_dir / f"{sid}.wav"
         print(f"[TTS] {sid} ...")
         subprocess.run(
-            ["uvx", "--from", "edge-tts", "edge-tts", "--voice", voice, f"--rate={rate}", "--text", sc["narration"], "--write-media", str(seg_mp3), "--write-subtitles", str(seg_vtt)],
+            _edge_tts_cmd("--voice", voice, f"--rate={rate}", "--text", sc["narration"], "--write-media", str(seg_mp3), "--write-subtitles", str(seg_vtt)),
             check=True,
         )
         raw_dur = probe_duration(seg_mp3)
@@ -2026,7 +2043,7 @@ def main() -> None:
 
     if args.check:
         print("[CHECK] Running hyperframes check --json ...")
-        res = subprocess.run(["node", HF_CLI, "check", "--json"], cwd=str(build_dir), capture_output=True, text=True, encoding="utf-8", errors="ignore")
+        res = subprocess.run(_hf_cmd("check", "--json"), cwd=str(build_dir), capture_output=True, text=True, encoding="utf-8", errors="ignore")
         try:
             payload = json.loads(res.stdout)
             print(f"[CHECK] ok={payload.get('ok')}")
@@ -2043,7 +2060,7 @@ def main() -> None:
         tmp_cov = out_dir / "_tmp_cov"
         if tmp_cov.exists():
             shutil.rmtree(tmp_cov)
-        subprocess.run(["node", HF_CLI, "snapshot", "--at", "0", "--out", str(tmp_cov)], cwd=str(cover_dir), check=True)
+        subprocess.run(_hf_cmd("snapshot", "--at", "0", "--out", str(tmp_cov)], cwd=str(cover_dir), check=True)
         dst_cov = out_dir / f"{slug}_cover_3x4.png"
         shutil.copy2(tmp_cov / "frame-00-at-0s.png", dst_cov)
         shutil.rmtree(tmp_cov, ignore_errors=True)
@@ -2052,7 +2069,7 @@ def main() -> None:
     if args.render:
         dst_mp4 = out_dir / f"{slug}.mp4"
         print(f"[RENDER] Rendering {dst_mp4} ...")
-        subprocess.run(["node", HF_CLI, "render", "--output", str(dst_mp4)], cwd=str(build_dir), check=True)
+        subprocess.run(_hf_cmd("render", "--output", str(dst_mp4)], cwd=str(build_dir), check=True)
         bgm_path = resolve_bgm_path(args.bgm)
         if abs(args.speed - 1.0) > 1e-3 or bgm_path is not None:
             post_process_video(dst_mp4, speed=args.speed, bgm_path=bgm_path, bgm_volume=args.bgm_volume)

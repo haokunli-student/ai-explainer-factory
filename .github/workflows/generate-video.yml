@@ -1,0 +1,224 @@
+name: Generate AI Explainer Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "选题模式"
+        required: true
+        type: choice
+        default: horizon
+        options:
+          - horizon
+          - infogap
+          - findskills
+          - custom
+      episode_slug:
+        description: "指定已有剧集 slug（留空则按 mode 自动选题）"
+        required: false
+        type: string
+        default: ""
+      custom_topic:
+        description: "自定义主题（仅 mode=custom 时生效）"
+        required: false
+        type: string
+        default: ""
+      custom_metric:
+        description: "关键数据亮点（可选，如 提速 3 倍）"
+        required: false
+        type: string
+        default: ""
+      voice:
+        description: "中文配音音色"
+        required: true
+        type: choice
+        default: zh-CN-YunxiNeural
+        options:
+          - zh-CN-YunxiNeural
+          - zh-CN-XiaoxiaoNeural
+          - zh-CN-YunjianNeural
+          - zh-CN-YunyangNeural
+      speed:
+        description: "成片倍速"
+        required: true
+        type: choice
+        default: "1.1"
+        options:
+          - "1.1"
+          - "1.0"
+      scene_3d:
+        description: "启用 Sculta 3D 舞台背景（CPU 渲染较慢）"
+        required: false
+        type: boolean
+        default: false
+      run_check:
+        description: "渲染前执行 hyperframes check 校验"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg & edge-tts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip -q
+          pip install -q edge-tts
+
+      - name: Install HyperFrames CLI
+        run: |
+          npm install -g hyperframes@latest
+          hyperframes --version
+
+      - name: Cache NotoSansSC font
+        uses: actions/cache@v4
+        with:
+          path: assets/fonts/NotoSansSC-VF.ttf
+          key: notosanssc-vf-v1
+
+      - name: Download NotoSansSC font if missing
+        run: |
+          mkdir -p assets/fonts
+          if [ ! -s assets/fonts/NotoSansSC-VF.ttf ]; then
+            curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" \
+              -o assets/fonts/NotoSansSC-VF.ttf
+          fi
+          ls -lh assets/fonts/NotoSansSC-VF.ttf
+
+      - name: Resolve episode JSON
+        id: ep
+        env:
+          MODE: ${{ inputs.mode }}
+          EP_SLUG: ${{ inputs.episode_slug }}
+          CUSTOM_TOPIC: ${{ inputs.custom_topic }}
+          CUSTOM_METRIC: ${{ inputs.custom_metric }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          python - << 'EOF'
+          import json, os, pathlib, sys
+          sys.path.insert(0, "scripts")
+          import horizon_pipeline
+
+          ep_slug = os.environ.get("EP_SLUG", "").strip()
+          mode = os.environ.get("MODE", "horizon").strip()
+          voice = os.environ.get("VOICE", "zh-CN-YunxiNeural").strip()
+
+          if ep_slug:
+              ep_path = pathlib.Path("episodes") / f"{ep_slug}.json"
+              if not ep_path.is_file():
+                  raise SystemExit(f"Episode not found: {ep_path}")
+              slug = ep_slug
+              title = json.loads(ep_path.read_text(encoding="utf-8")).get("title", slug)
+          else:
+              if mode == "custom":
+                  ct = os.environ.get("CUSTOM_TOPIC", "").strip()
+                  if not ct:
+                      raise SystemExit("custom_topic is required when mode=custom")
+                  topic = {
+                      "title": ct,
+                      "metric": os.environ.get("CUSTOM_METRIC", "").strip(),
+                      "keyword": ct[:6],
+                      "summary": ct,
+                  }
+                  ep_data = horizon_pipeline.build_episode_json(topic, voice=voice)
+              elif mode == "infogap":
+                  cands = horizon_pipeline.fetch_awesome_infogap_candidates(include_live=False)
+                  ep_data = horizon_pipeline.build_episode_json(cands[0], voice=voice)
+              elif mode == "findskills":
+                  cands = horizon_pipeline.fetch_findskills_candidates(include_live=False)
+                  wf, _ = horizon_pipeline.select_skill_workflow(cands[0])
+                  ep_data = horizon_pipeline.build_episode_json(cands[0], voice=voice, workflow=wf)
+              else:
+                  cands = horizon_pipeline.fetch_horizon_candidates(include_live=False)
+                  ep_data = horizon_pipeline.build_episode_json(cands[0], voice=voice)
+              slug = ep_data["slug"]
+              title = ep_data["title"]
+              ep_path = pathlib.Path("episodes") / f"{slug}.json"
+              ep_path.parent.mkdir(parents=True, exist_ok=True)
+              ep_path.write_text(json.dumps(ep_data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          print(f"Resolved episode: {ep_path} ({title})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"slug={slug}\n")
+              f.write(f"path={ep_path}\n")
+              f.write(f"title={title}\n")
+          EOF
+
+      - name: Render MP4 & 3:4 Cover
+        env:
+          EP_PATH: ${{ steps.ep.outputs.path }}
+          EP_SLUG: ${{ steps.ep.outputs.slug }}
+          SPEED: ${{ inputs.speed }}
+          SCENE_3D: ${{ inputs.scene_3d }}
+          RUN_CHECK: ${{ inputs.run_check }}
+        run: |
+          ARGS=("$EP_PATH" "--auto-select" "--cover" "--render" "--speed" "$SPEED" "--bgm" "none" "--no-history")
+          if [ "$RUN_CHECK" = "true" ]; then
+            ARGS+=("--check")
+          fi
+          if [ "$SCENE_3D" = "true" ]; then
+            ARGS+=("--scene-3d")
+          fi
+          python scripts/video_factory.py "${ARGS[@]}"
+          ls -lh "builds/$EP_SLUG/output/"
+
+      - name: Generate WeChat Channels Ops Copy & Summary
+        env:
+          EP_PATH: ${{ steps.ep.outputs.path }}
+          EP_SLUG: ${{ steps.ep.outputs.slug }}
+          EP_TITLE: ${{ steps.ep.outputs.title }}
+        run: |
+          OUT_DIR="builds/$EP_SLUG/output"
+          python scripts/channels_ops.py "$EP_PATH" > "$OUT_DIR/channels_ops.txt"
+          python - << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib, sys
+          sys.path.insert(0, "scripts")
+          import channels_ops
+          ep_data = json.loads(pathlib.Path(os.environ["EP_PATH"]).read_text(encoding="utf-8"))
+          pack = channels_ops.generate_channels_pack(ep_data.get("title", ""), ep_data=ep_data)
+          print(f"## 🎬 成片已生成：`{os.environ['EP_SLUG']}`")
+          print(f"**主题**：{os.environ['EP_TITLE']}\n")
+          print(f"- 合规门禁 (Easel)：{pack['quality_gate']['verdict']}")
+          print(f"- 搜一搜 SEO (Easel)：{pack['seo_audit']['score']}")
+          print(f"- 五幕节拍 (ViMax)：{pack['pacing_check']['score']}\n")
+          print("### 🔥 视频号短标题（≤22字）")
+          for t in pack["titles"]:
+              print(f"- **{t['hook']}**（{t['chars']}字）：`{t['text']}`")
+          print("\n### 📋 完整发布文案")
+          print("```text")
+          print(pack["channels_desc"])
+          print("```")
+          print("\n### 🪝 Easel 6大黄金钩子")
+          for h in pack["hooks_6"]:
+              print(f"- **{h['formula']}**：{h['line1']} / {h['line2']}")
+          print("\n> 在本页面底部 **Artifacts** 区域即可直接下载 `.mp4` 成片、`_cover_3x4.png` 封面与 `channels_ops.txt` 文案。")
+          EOF
+
+      - name: Upload video, cover & copy artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-explainer-${{ steps.ep.outputs.slug }}
+          path: |
+            builds/${{ steps.ep.outputs.slug }}/output/${{ steps.ep.outputs.slug }}.mp4
+            builds/${{ steps.ep.outputs.slug }}/output/${{ steps.ep.outputs.slug }}_cover_3x4.png
+            builds/${{ steps.ep.outputs.slug }}/output/channels_ops.txt
+          if-no-files-found: error
+          retention-days: 14
