@@ -1,72 +1,164 @@
 {
-  "account": {
-    "platform": "weixin-channels",
-    "niche": "AI 硬核科普短视频",
-    "short_title_max_chars": 22,
-    "hook_line_max_chars": 40,
-    "aspect_video": "9:16",
-    "aspect_cover": "3:4",
-    "target_speed": 1.1,
-    "target_duration_sec": [35, 68]
-  },
-  "easel_compliance": {
-    "forbidden_terms": ["horizon"],
-    "absolute_risk_words": [
-      { "word": "最", "suggest": "更/极" },
-      { "word": "全网之最", "suggest": "行业前列" },
-      { "word": "唯一", "suggest": "少见/代表性" },
-      { "word": "第一", "suggest": "领先/头部" },
-      { "word": "顶级", "suggest": "高阶/旗舰" },
-      { "word": "绝对有效", "suggest": "实测有效" },
-      { "word": "没有之一", "suggest": "极具代表性" },
-      { "word": "无人能比", "suggest": "表现突出" },
-      { "word": "根治", "suggest": "显著改善" },
-      { "word": "保证", "suggest": "大概率/实测" }
-    ],
-    "medical_risk_words": ["治愈", "根治", "药效", "处方"]
-  },
-  "easel_seo": {
-    "core_hashtags": ["#AI科普", "#人工智能", "#硬核科技", "#大模型", "#前沿技术"],
-    "search_boost_suffixes": ["原理解析", "一分钟看懂", "实测对比", "底层逻辑"],
-    "rules": {
-      "keyword_front_chars": 12,
-      "require_keyword_in_cover": true,
-      "hashtag_range": [3, 5]
-    }
-  },
-  "vimax_pacing": {
-    "acts": ["s01_hook", "s02_pain", "s03_mech", "s04_compare", "s05_takeaway"],
-    "hook_max_chars": 48,
-    "max_narration_chars_per_scene": 115,
-    "require_distinct_variants": true
-  },
-  "awesome_info_gap": {
-    "angles": [
-      {
-        "id": "paper_decode",
-        "label": "一手论文拆解",
-        "keywords": ["论文", "paper", "arxiv", "原理", "架构", "注意力", "扩散", "量化"],
-        "bonus": 0.45
-      },
-      {
-        "id": "oss_dividend",
-        "label": "海外开源红利",
-        "keywords": ["开源", "本地", "端侧", "消费级", "免费", "部署", "30b"],
-        "bonus": 0.50
-      },
-      {
-        "id": "counter_intuitive",
-        "label": "反常识实测",
-        "keywords": ["提速", "省", "暴降", "不堆参数", "慢思考", "无损", "%", "倍"],
-        "bonus": 0.40
+  "default_channel": "ai_science_shorts",
+  "channels": {
+    "ai_science_shorts": {
+      "name": "AI Explainer Shorts",
+      "aspect_ratio": "9:16",
+      "cover_aspect_ratio": "3:4",
+      "language": "zh-CN",
+      "anti_homogenization": {
+        "history_file": "state/variety_history.json",
+        "history_window": 5,
+        "max_chars_per_scene": 90,
+        "hook_archetypes": [
+          "counter_intuitive",
+          "cost_of_inaction",
+          "before_after_gap",
+          "timeline_turning_point",
+          "common_misconception",
+          "stress_test_failure",
+          "analogy_inversion"
+        ],
+        "ending_modes": [
+          "action_checklist",
+          "provocative_question",
+          "rule_of_thumb",
+          "silent_pause_echo",
+          "one_line_tradeoff",
+          "next_episode_tease"
+        ],
+        "cover_variants": [
+          "contrast_split_3x4",
+          "bold_metric_badge",
+          "diagram_spotlight",
+          "editorial_quote_card",
+          "terminal_diff_poster",
+          "dual_axis_callout"
+        ],
+        "layout_archetypes": [
+          "hero_statement",
+          "split_comparison",
+          "node_flow_diagram",
+          "stacked_cards",
+          "terminal_callout",
+          "timeline_rail",
+          "metric_spotlight_grid",
+          "quote_and_footnote"
+        ],
+        "transition_pool": [
+          "match_cut_scale",
+          "directional_wipe",
+          "grid_snap",
+          "soft_crossfade",
+          "hard_cut_beat",
+          "iris_expand",
+          "slide_stack_over",
+          "mask_curtain_wipe",
+          "glitch_slice_brief"
+        ],
+        "motion_pool": [
+          {
+            "id": "kinetic_zoom_snap",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "camera": "push_in_subtle",
+            "transition": "match_cut_scale",
+            "text_anim": "word_pop_stagger",
+            "energy": "high",
+            "intents": ["hook", "proof", "takeaway"]
+          },
+          {
+            "id": "parallax_editorial",
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+            "camera": "pan_left_parallax",
+            "transition": "directional_wipe",
+            "text_anim": "mask_slide_up",
+            "energy": "medium",
+            "intents": ["analogy", "mechanism", "overview"]
+          },
+          {
+            "id": "blueprint_scan",
+            "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "camera": "step_focus_right",
+            "transition": "grid_snap",
+            "text_anim": "type_reveal_cursor",
+            "energy": "medium",
+            "intents": ["mechanism", "architecture", "comparison"]
+          },
+          {
+            "id": "breath_ken_burns",
+            "easing": "ease-in-out",
+            "camera": "pull_back_breathe",
+            "transition": "soft_crossfade",
+            "text_anim": "fade_lift_gentle",
+            "energy": "low",
+            "intents": ["reflection", "takeaway", "context"]
+          },
+          {
+            "id": "split_contrast_flip",
+            "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+            "camera": "split_shift",
+            "transition": "hard_cut_beat",
+            "text_anim": "badge_flip_in",
+            "energy": "high",
+            "intents": ["comparison", "hook", "myth_bust"]
+          },
+          {
+            "id": "orbit_focus_drift",
+            "easing": "cubic-bezier(0.19, 1, 0.22, 1)",
+            "camera": "diagonal_drift_in",
+            "transition": "iris_expand",
+            "text_anim": "line_wipe_highlight",
+            "energy": "medium",
+            "intents": ["analogy", "context", "overview"]
+          },
+          {
+            "id": "staccato_card_rack",
+            "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+            "camera": "rack_focus_snap",
+            "transition": "slide_stack_over",
+            "text_anim": "counter_tick_in",
+            "energy": "high",
+            "intents": ["proof", "comparison", "takeaway"]
+          },
+          {
+            "id": "ink_reveal_editorial",
+            "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+            "camera": "slow_tilt_up",
+            "transition": "mask_curtain_wipe",
+            "text_anim": "underline_sweep",
+            "energy": "low",
+            "intents": ["reflection", "myth_bust", "context"]
+          },
+          {
+            "id": "telemetry_zoom_cut",
+            "easing": "cubic-bezier(0.83, 0, 0.17, 1)",
+            "camera": "macro_crop_shift",
+            "transition": "glitch_slice_brief",
+            "text_anim": "mono_tag_drop",
+            "energy": "high",
+            "intents": ["architecture", "proof", "hook"]
+          }
+        ],
+        "banned_cliches": [
+          "在当今这个飞速发展的时代",
+          "众所周知",
+          "总而言之",
+          "让我们拭目以待",
+          "颠覆认知",
+          "YYDS",
+          "家人们",
+          "不得不说",
+          "划时代",
+          "史诗级突破",
+          "一文看懂",
+          "保姆级教程"
+        ],
+        "copy_rules": {
+          "require_concrete_anchor": true,
+          "forbid_consecutive_same_opener": true,
+          "separate_cover_headline_from_hook": true
+        }
       }
-    ],
-    "first_hand_sources": [
-      "HuggingFace Daily Papers",
-      "GitHub Trending AI",
-      "Hacker News AI",
-      "Anthropic/OpenAI/DeepMind Engineering Blogs",
-      "Awesome-AI-Sources"
-    ]
+    }
   }
 }
