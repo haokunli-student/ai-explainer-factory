@@ -375,7 +375,7 @@
           <div class="bgm-sub" id="bgmSub">支持 Openverse CC0 在线搜集 & video-shotcraft Mixkit 免费商用库自动轮换</div>
         </div>
         <div class="bgm-controls">
-          <audio id="bgmPlayer" controls preload="none" class="hidden"></audio>
+          <audio id="bgmPlayer" controls preload="metadata" class="hidden"></audio>
           <button id="collectBgmBtn" class="btn btn-sm btn-amber" onclick="collectFreshBgm()">换一首 BGM</button>
         </div>
       </div>
@@ -449,6 +449,9 @@
   <div id="toast">已复制</div>
 
   <script>
+    const API_BASE = (location.protocol === 'file:' || location.origin === 'null') ? 'http://127.0.0.1:8765' : '';
+    const apiUrl = (p) => (!p ? '#' : (/^https?:\/\//.test(p) ? p : API_BASE + p));
+
     let currentMode = 'horizon';
     let currentTopics = [];
     let selectedTopicId = null;
@@ -526,15 +529,23 @@
           const q = encodeURIComponent(document.getElementById('skillQuery').value.trim());
           url = `/api/findskills/topics?live=${live ? 1 : 0}&page=${page}&limit=8&q=${q}`;
         }
-        const res = await fetch(url);
+        const res = await fetch(apiUrl(url));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         currentTopics = data.topics || [];
         selectedTopicId = currentTopics.length ? currentTopics[0].id : null;
         renderTopics();
         status.textContent = `已加载 ${currentTopics.length} 条`;
       } catch (e) {
-        grid.innerHTML = `<div class="t-meta">加载失败：${e.message}</div>`;
-        status.textContent = '加载失败';
+        const isConn = /failed to fetch|networkerror/i.test(String(e.message || e));
+        grid.innerHTML = isConn
+          ? `<div style="grid-column:1/-1;padding:14px 16px;border-radius:12px;background:rgba(251,113,133,0.10);border:1px solid rgba(251,113,133,0.38);color:#fecdd3;font-size:13px;line-height:1.6;">
+              <strong>未连接到本地 Studio 服务（127.0.0.1:8765）</strong><br/>
+              请先双击项目根目录的 <code>start_studio.bat</code>，或运行 <code>python scripts/studio_server.py</code>，然后访问 <a href="http://127.0.0.1:8765" style="color:#38bdf8;font-weight:700;">http://127.0.0.1:8765</a>。<br/>
+              <button class="btn btn-sm btn-lime" style="margin-top:8px;" onclick="loadTopics(false, 0); loadBgmLedger();">重新连接</button>
+            </div>`
+          : `<div class="t-meta">加载失败：${escapeHtml(e.message || String(e))}</div>`;
+        status.textContent = isConn ? '未连服务' : '加载失败';
       }
     }
 
@@ -580,11 +591,16 @@
       const mood = document.getElementById('bgmMood').value;
       btn.disabled = true; btn.textContent = '搜集中...';
       try {
-        const res = await fetch('/api/bgm/collect', {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 14000);
+        const res = await fetch(apiUrl('/api/bgm/collect'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mood, allow_online: true }),
+          signal: ctrl.signal,
         });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || '采集失败');
         const tr = data.track;
@@ -592,12 +608,14 @@
         document.getElementById('bgmSub').textContent = `来源：${tr.source} · 时长：${tr.duration_sec}s · 响度：${tr.mean_volume_db} dB`;
         const player = document.getElementById('bgmPlayer');
         if (tr.url) {
-          player.src = tr.url;
+          player.src = apiUrl(tr.url);
+          player.load();
           player.classList.remove('hidden');
         }
         toast('已自动搜集新 BGM');
       } catch (e) {
-        toast('采集失败：' + e.message);
+        const msg = e.name === 'AbortError' ? '在线曲库响应超时，请重试' : e.message;
+        toast('采集失败：' + msg);
       } finally {
         btn.disabled = false; btn.textContent = '换一首 BGM';
       }
@@ -605,7 +623,7 @@
 
     async function loadBgmLedger() {
       try {
-        const res = await fetch('/api/bgm/ledger');
+        const res = await fetch(apiUrl('/api/bgm/ledger'));
         const data = await res.json();
         const latest = (data.ledger || [])[0];
         if (latest) {
@@ -613,7 +631,7 @@
           document.getElementById('bgmSub').textContent = `来源：${latest.source} · 生成时会自动轮换下一首`;
           const player = document.getElementById('bgmPlayer');
           if (latest.url) {
-            player.src = latest.url;
+            player.src = apiUrl(latest.url);
             player.classList.remove('hidden');
           }
         }
@@ -628,25 +646,32 @@
 
     async function loadEpisodes() {
       const list = document.getElementById('historyList');
-      const res = await fetch('/api/episodes');
-      const data = await res.json();
-      const rendered = (data.episodes || []).filter(e => e.has_mp4);
-      if (!rendered.length) {
-        list.innerHTML = '<div class="t-meta">暂无已渲染作品</div>';
-        return;
+      try {
+        const res = await fetch(apiUrl('/api/episodes'));
+        const data = await res.json();
+        const rendered = (data.episodes || []).filter(e => e.has_mp4);
+        if (!rendered.length) {
+          list.innerHTML = '<div class="t-meta">暂无已渲染作品</div>';
+          return;
+        }
+        list.innerHTML = rendered.map(e => `
+          <div class="hist-item" onclick="openEpisode('${e.slug}')">
+            <div style="font-weight:800;margin-bottom:4px;">${escapeHtml(e.title)}</div>
+            <div style="color:var(--muted);font-size:11.5px;">${e.mp4_size_mb} MB ${e.bgm_meta ? '· ' + escapeHtml(e.bgm_meta.title || '') : ''}</div>
+          </div>
+        `).join('');
+      } catch (e) {
+        list.innerHTML = `<div class="t-meta">无法读取历史作品（请先启动 studio_server.py）</div>`;
       }
-      list.innerHTML = rendered.map(e => `
-        <div class="hist-item" onclick="openEpisode('${e.slug}')">
-          <div style="font-weight:800;margin-bottom:4px;">${escapeHtml(e.title)}</div>
-          <div style="color:var(--muted);font-size:11.5px;">${e.mp4_size_mb} MB ${e.bgm_meta ? '· ' + escapeHtml(e.bgm_meta.title || '') : ''}</div>
-        </div>
-      `).join('');
     }
 
     async function openEpisode(slug) {
-      const res = await fetch(`/api/episodes/${slug}`);
-      const data = await res.json();
-      const eps = (await (await fetch('/api/episodes')).json()).episodes || [];
+      const [epRes, listRes] = await Promise.all([
+        fetch(apiUrl(`/api/episodes/${slug}`)),
+        fetch(apiUrl('/api/episodes')),
+      ]);
+      const data = await epRes.json();
+      const eps = (await listRes.json()).episodes || [];
       const meta = eps.find(x => x.slug === slug) || {};
       showResult({ ...meta, ...data });
       toggleHistory();
@@ -692,7 +717,7 @@
       document.getElementById('logBox').textContent = '启动任务...\n';
       setStepper('horizon');
       try {
-        const res = await fetch('/api/oneclick', {
+        const res = await fetch(apiUrl('/api/oneclick'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -709,7 +734,7 @@
     function pollJob(jobId) {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
-        const res = await fetch('/api/jobs');
+        const res = await fetch(apiUrl('/api/jobs'));
         const data = await res.json();
         const job = (data.jobs || []).find(j => j.id === jobId);
         if (!job) return;
@@ -736,16 +761,16 @@
       const card = document.getElementById('resultCard');
       card.classList.remove('hidden');
       const v = document.getElementById('resVideo');
-      if (r.mp4_url) { v.src = r.mp4_url + '?t=' + Date.now(); v.load(); }
+      if (r.mp4_url) { v.src = apiUrl(r.mp4_url) + '?t=' + Date.now(); v.load(); }
       const c = document.getElementById('resCover');
-      if (r.cover_url) c.src = r.cover_url + '?t=' + Date.now();
-      document.getElementById('dlMp4').href = r.mp4_download_url || r.mp4_url || '#';
+      if (r.cover_url) c.src = apiUrl(r.cover_url) + '?t=' + Date.now();
+      document.getElementById('dlMp4').href = apiUrl(r.mp4_download_url || r.mp4_url);
       const nb = document.getElementById('dlNobgm');
       if (r.nobgm_download_url) {
-        nb.href = r.nobgm_download_url;
+        nb.href = apiUrl(r.nobgm_download_url);
         nb.classList.remove('hidden');
       } else nb.classList.add('hidden');
-      document.getElementById('dlCover').href = r.cover_download_url || r.cover_url || '#';
+      document.getElementById('dlCover').href = apiUrl(r.cover_download_url || r.cover_url);
 
       const badges = [];
       if (r.mp4_size_mb) badges.push(`<span class="badge">${r.mp4_size_mb} MB</span>`);

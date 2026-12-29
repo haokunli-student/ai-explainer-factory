@@ -127,9 +127,21 @@ def _record_selection(entry: dict) -> dict:
     return entry_copy
 
 
-def _try_openverse(mood: str, min_dur_sec: float, recent: set[str], prefer_fresh: bool) -> dict | None:
-    queries = MOOD_QUERIES.get(mood, MOOD_QUERIES["tech_electro"])
+def _try_openverse(
+    mood: str,
+    min_dur_sec: float,
+    recent: set[str],
+    prefer_fresh: bool,
+    max_queries: int = 4,
+    query_timeout: int = 12,
+    download_timeout: int = 25,
+    max_total_sec: float = 45.0,
+) -> dict | None:
+    t_start = time.monotonic()
+    queries = MOOD_QUERIES.get(mood, MOOD_QUERIES["tech_electro"])[:max(1, max_queries)]
     for q in queries:
+        if time.monotonic() - t_start >= max_total_sec:
+            break
         url = (
             "https://api.openverse.org/v1/audio/?q="
             + urllib.parse.quote(q)
@@ -137,7 +149,7 @@ def _try_openverse(mood: str, min_dur_sec: float, recent: set[str], prefer_fresh
         )
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "ai-explainer-factory/1.0"})
-            with urllib.request.urlopen(req, timeout=12) as resp:
+            with urllib.request.urlopen(req, timeout=query_timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except Exception as e:
             print(f"[BGM ] Openverse query '{q}' skipped: {e}")
@@ -173,13 +185,15 @@ def _try_openverse(mood: str, min_dur_sec: float, recent: set[str], prefer_fresh
 
         cands.sort(key=lambda x: x[0], reverse=True)
         for _, fname, it in cands[:4]:
+            if time.monotonic() - t_start >= max_total_sec:
+                break
             dst = AUTO_DIR / fname
             AUTO_DIR.mkdir(parents=True, exist_ok=True)
             audio_url = it["url"]
             try:
                 if not dst.exists():
                     dl_req = urllib.request.Request(audio_url, headers={"User-Agent": "ai-explainer-factory/1.0"})
-                    with urllib.request.urlopen(dl_req, timeout=25) as r:
+                    with urllib.request.urlopen(dl_req, timeout=download_timeout) as r:
                         blob = r.read()
                     if len(blob) < 80_000:
                         continue
@@ -208,11 +222,21 @@ def _try_openverse(mood: str, min_dur_sec: float, recent: set[str], prefer_fresh
     return None
 
 
-def _try_shotcraft_pack(mood: str, min_dur_sec: float, recent: set[str], prefer_fresh: bool) -> dict | None:
+def _try_shotcraft_pack(
+    mood: str,
+    min_dur_sec: float,
+    recent_list: list[str],
+    prefer_fresh: bool,
+) -> dict | None:
+    def _recency_rank(fname: str) -> int:
+        return recent_list.index(fname) if fname in recent_list else -1
+
     ordered = [t for t in SHOTCRAFT_POOL if mood in t["moods"]] + [t for t in SHOTCRAFT_POOL if mood not in t["moods"]]
     if prefer_fresh:
-        fresh = [t for t in ordered if t["file"] not in recent]
-        ordered = fresh + [t for t in ordered if t["file"] in recent]
+        ordered.sort(key=lambda t: (0 if mood in t["moods"] else 1 if _recency_rank(t["file"]) < 0 else 2, _recency_rank(t["file"])))
+        # Ensure we never repeat the very last played track if another exists
+        if recent_list and len(ordered) > 1 and ordered[0]["file"] == recent_list[-1]:
+            ordered = ordered[1:] + ordered[:1]
     for item in ordered:
         AUTO_DIR.mkdir(parents=True, exist_ok=True)
         dst = AUTO_DIR / item["file"]
@@ -296,19 +320,26 @@ def collect_bgm(
     allow_online: bool = True,
     prefer_fresh: bool = True,
     source: str = "auto",
+    fast_ui: bool = False,
 ) -> dict:
     """Select/download a fresh royalty-free BGM matching mood."""
     hist = _load_json(HISTORY_PATH, [])
     recent = set(hist[-5:])
 
     if source in ("auto", "openverse") and allow_online:
-        picked = _try_openverse(mood, min_dur_sec, recent, prefer_fresh)
+        picked = _try_openverse(
+            mood, min_dur_sec, recent, prefer_fresh,
+            max_queries=1 if fast_ui else 4,
+            query_timeout=4 if fast_ui else 12,
+            download_timeout=6 if fast_ui else 25,
+            max_total_sec=7.0 if fast_ui else 45.0,
+        )
         if picked:
             print(f"[BGM ] Auto-collected ONLINE ({picked['source']} | {picked['license']}): {picked['title']} -> {pathlib.Path(picked['local_path']).name} ({picked['duration_sec']}s, {picked['mean_volume_db']} dB)")
             return picked
 
     if source in ("auto", "shotcraft"):
-        picked = _try_shotcraft_pack(mood, min_dur_sec, recent, prefer_fresh)
+        picked = _try_shotcraft_pack(mood, min_dur_sec, hist, prefer_fresh)
         if picked:
             print(f"[BGM ] Auto-collected PACK ({picked['source']} | {picked['license']}): {picked['title']} -> {pathlib.Path(picked['local_path']).name} ({picked['duration_sec']}s, {picked['mean_volume_db']} dB)")
             return picked
