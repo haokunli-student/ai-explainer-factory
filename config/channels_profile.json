@@ -10,6 +10,25 @@
         "history_file": "state/variety_history.json",
         "history_window": 5,
         "max_chars_per_scene": 90,
+        "beat_sync": {
+          "default_bpm": 120.0,
+          "beats_per_scene": 2,
+          "cut_on_beat": true,
+          "modes": [
+            "downbeat_snap",
+            "phrase_glide",
+            "cadence_tick",
+            "breath_swell",
+            "hard_accent_cut",
+            "arc_sweep",
+            "staccato_bar_hit",
+            "caesura_reveal",
+            "transient_slice",
+            "harmonic_drop",
+            "meter_swing",
+            "silence_drop_hit"
+          ]
+        },
         "hook_archetypes": [
           "counter_intuitive",
           "cost_of_inaction",
@@ -17,7 +36,8 @@
           "timeline_turning_point",
           "common_misconception",
           "stress_test_failure",
-          "analogy_inversion"
+          "analogy_inversion",
+          "silent_metric_shock"
         ],
         "ending_modes": [
           "action_checklist",
@@ -25,7 +45,8 @@
           "rule_of_thumb",
           "silent_pause_echo",
           "one_line_tradeoff",
-          "next_episode_tease"
+          "next_episode_tease",
+          "counter_check_prompt"
         ],
         "cover_variants": [
           "contrast_split_3x4",
@@ -33,7 +54,9 @@
           "diagram_spotlight",
           "editorial_quote_card",
           "terminal_diff_poster",
-          "dual_axis_callout"
+          "dual_axis_callout",
+          "swiss_grid_headline",
+          "spotlight_ring_3x4"
         ],
         "layout_archetypes": [
           "hero_statement",
@@ -43,7 +66,9 @@
           "terminal_callout",
           "timeline_rail",
           "metric_spotlight_grid",
-          "quote_and_footnote"
+          "quote_and_footnote",
+          "bento_asymmetric",
+          "focus_ring_diagram"
         ],
         "transition_pool": [
           "match_cut_scale",
@@ -54,7 +79,10 @@
           "iris_expand",
           "slide_stack_over",
           "mask_curtain_wipe",
-          "glitch_slice_brief"
+          "glitch_slice_brief",
+          "prism_blur_dissolve",
+          "pendulum_wipe",
+          "spotlight_iris_cut"
         ],
         "motion_pool": [
           {
@@ -64,7 +92,14 @@
             "transition": "match_cut_scale",
             "text_anim": "word_pop_stagger",
             "energy": "high",
-            "intents": ["hook", "proof", "takeaway"]
+            "intents": ["hook", "proof", "takeaway"],
+            "beat_sync": {
+              "mode": "downbeat_snap",
+              "pre_roll_ms": 40,
+              "hold_ratio": 0.72,
+              "micro_shake_px": 3,
+              "accent_on_peak": "scale_pulse"
+            }
           },
           {
             "id": "parallax_editorial",
@@ -73,7 +108,14 @@
             "transition": "directional_wipe",
             "text_anim": "mask_slide_up",
             "energy": "medium",
-            "intents": ["analogy", "mechanism", "overview"]
+            "intents": ["analogy", "mechanism", "overview"],
+            "beat_sync": {
+              "mode": "phrase_glide",
+              "pre_roll_ms": 80,
+              "hold_ratio": 0.80,
+              "micro_shake_px": 0,
+              "accent_on_peak": "layer_drift"
+            }
           },
           {
             "id": "blueprint_scan",
@@ -82,7 +124,14 @@
             "transition": "grid_snap",
             "text_anim": "type_reveal_cursor",
             "energy": "medium",
-            "intents": ["mechanism", "architecture", "comparison"]
+            "intents": ["mechanism", "architecture", "comparison"],
+            "beat_sync": {
+              "mode": "cadence_tick",
+              "pre_roll_ms": 30,
+              "hold_ratio": 0.76,
+              "micro_shake_px": 1,
+              "accent_on_peak": "node_highlight"
+            }
           },
           {
             "id": "breath_ken_burns",
@@ -91,7 +140,14 @@
             "transition": "soft_crossfade",
             "text_anim": "fade_lift_gentle",
             "energy": "low",
-            "intents": ["reflection", "takeaway", "context"]
+            "intents": ["reflection", "takeaway", "context"],
+            "beat_sync": {
+              "mode": "breath_swell",
+              "pre_roll_ms": 120,
+              "hold_ratio": 0.88,
+              "micro_shake_px": 0,
+              "accent_on_peak": "glow_breathe"
+            }
           },
           {
             "id": "split_contrast_flip",
@@ -100,7 +156,14 @@
             "transition": "hard_cut_beat",
             "text_anim": "badge_flip_in",
             "energy": "high",
-            "intents": ["comparison", "hook", "myth_bust"]
+            "intents": ["comparison", "hook", "myth_bust"],
+            "beat_sync": {
+              "mode": "hard_accent_cut",
+              "pre_roll_ms": 20,
+              "hold_ratio": 0.70,
+              "micro_shake_px": 4,
+              "accent_on_peak": "divider_flash"
+            }
           },
           {
             "id": "orbit_focus_drift",
@@ -109,7 +172,14 @@
             "transition": "iris_expand",
             "text_anim": "line_wipe_highlight",
             "energy": "medium",
-            "intents": ["analogy", "context", "overview"]
+            "intents": ["analogy", "context", "overview"],
+            "beat_sync": {
+              "mode": "arc_sweep",
+              "pre_roll_ms": 60,
+              "hold_ratio": 0.78,
+              "micro_shake_px": 1,
+              "accent_on_peak": "underline_draw"
+            }
           },
           {
             "id": "staccato_card_rack",
@@ -118,7 +188,14 @@
             "transition": "slide_stack_over",
             "text_anim": "counter_tick_in",
             "energy": "high",
-            "intents": ["proof", "comparison", "takeaway"]
+            "intents": ["proof", "comparison", "takeaway"],
+            "beat_sync": {
+              "mode": "staccato_bar_hit",
+              "pre_roll_ms": 25,
+              "hold_ratio": 0.74,
+              "micro_shake_px": 2,
+              "accent_on_peak": "card_detent"
+            }
           },
           {
             "id": "ink_reveal_editorial",
@@ -127,7 +204,14 @@
             "transition": "mask_curtain_wipe",
             "text_anim": "underline_sweep",
             "energy": "low",
-            "intents": ["reflection", "myth_bust", "context"]
+            "intents": ["reflection", "myth_bust", "context"],
+            "beat_sync": {
+              "mode": "caesura_reveal",
+              "pre_roll_ms": 90,
+              "hold_ratio": 0.85,
+              "micro_shake_px": 0,
+              "accent_on_peak": "ink_spread"
+            }
           },
           {
             "id": "telemetry_zoom_cut",
@@ -136,7 +220,62 @@
             "transition": "glitch_slice_brief",
             "text_anim": "mono_tag_drop",
             "energy": "high",
-            "intents": ["architecture", "proof", "hook"]
+            "intents": ["architecture", "proof", "hook"],
+            "beat_sync": {
+              "mode": "transient_slice",
+              "pre_roll_ms": 15,
+              "hold_ratio": 0.68,
+              "micro_shake_px": 5,
+              "accent_on_peak": "scanline_snap"
+            }
+          },
+          {
+            "id": "glass_prism_dolly",
+            "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+            "camera": "dolly_depth_tilt",
+            "transition": "prism_blur_dissolve",
+            "text_anim": "kern_expand_settle",
+            "energy": "medium",
+            "intents": ["hook", "architecture", "takeaway"],
+            "beat_sync": {
+              "mode": "harmonic_drop",
+              "pre_roll_ms": 50,
+              "hold_ratio": 0.81,
+              "micro_shake_px": 1,
+              "accent_on_peak": "specular_sweep"
+            }
+          },
+          {
+            "id": "pendulum_callout_swing",
+            "easing": "cubic-bezier(0.32, 1.28, 0.56, 1)",
+            "camera": "arc_pan_settle",
+            "transition": "pendulum_wipe",
+            "text_anim": "bracket_lock_in",
+            "energy": "medium",
+            "intents": ["comparison", "analogy", "proof"],
+            "beat_sync": {
+              "mode": "meter_swing",
+              "pre_roll_ms": 35,
+              "hold_ratio": 0.77,
+              "micro_shake_px": 2,
+              "accent_on_peak": "bracket_ping"
+            }
+          },
+          {
+            "id": "velvet_spotlight_focus",
+            "easing": "cubic-bezier(0.2, 0.9, 0.3, 1)",
+            "camera": "vignette_push_hold",
+            "transition": "spotlight_iris_cut",
+            "text_anim": "editorial_fade_rise",
+            "energy": "low",
+            "intents": ["myth_bust", "reflection", "takeaway"],
+            "beat_sync": {
+              "mode": "silence_drop_hit",
+              "pre_roll_ms": 70,
+              "hold_ratio": 0.86,
+              "micro_shake_px": 0,
+              "accent_on_peak": "rim_light_pulse"
+            }
           }
         ],
         "banned_cliches": [
