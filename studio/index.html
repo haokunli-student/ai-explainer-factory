@@ -56,6 +56,7 @@
       background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
     }
     .pill.live { color: var(--lime); border-color: rgba(163,230,53,0.35); background: rgba(163,230,53,0.08); }
+    .pill.warn { color: var(--rose); border-color: rgba(251,113,133,0.40); background: rgba(251,113,133,0.10); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       padding: 9px 15px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 700;
@@ -244,6 +245,7 @@
         </div>
       </div>
       <div class="hdr-right">
+        <span id="connPill" class="pill">● 正在连接本地服务...</span>
         <span class="pill live">● Openverse CC0 / Mixkit 自动换曲</span>
         <span class="pill">零 PPT · RGB 炸裂卡点</span>
         <button class="btn btn-sm" onclick="toggleHistory()">历史作品</button>
@@ -449,8 +451,17 @@
   <div id="toast">已复制</div>
 
   <script>
-    const API_BASE = (location.protocol === 'file:' || location.origin === 'null') ? 'http://127.0.0.1:8765' : '';
-    const apiUrl = (p) => (!p ? '#' : (/^https?:\/\//.test(p) ? p : API_BASE + p));
+    const isSameStudioOrigin =
+      (location.protocol === 'http:' || location.protocol === 'https:') &&
+      String(location.port) === '8765';
+    const API_CANDIDATES = isSameStudioOrigin
+      ? ['']
+      : ['http://127.0.0.1:8765', 'http://localhost:8765'];
+    let activeApiBase = API_CANDIDATES[0];
+    let serverConnected = false;
+    let reconnectTimer = null;
+    let probingPromise = null;
+    const apiUrl = (p) => (!p ? '#' : (/^https?:\/\//.test(p) ? p : activeApiBase + p));
 
     let currentMode = 'horizon';
     let currentTopics = [];
@@ -459,6 +470,97 @@
     let skillPage = 0;
     let lastResult = null;
     let pollTimer = null;
+
+    function updateConnBadge(state, label) {
+      const pill = document.getElementById('connPill');
+      if (!pill) return;
+      pill.classList.remove('live', 'warn');
+      if (state === 'ok') pill.classList.add('live');
+      else if (state === 'err') pill.classList.add('warn');
+      pill.textContent = label;
+    }
+
+    async function fetchWithTimeout(url, opts = {}, timeoutMs = 2500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function probeServer(silent = false) {
+      if (probingPromise) return probingPromise;
+      probingPromise = (async () => {
+        if (!silent) updateConnBadge('connecting', '● 正在连接本地服务...');
+        for (const base of API_CANDIDATES) {
+          try {
+            const res = await fetchWithTimeout(`${base}/api/health`, { cache: 'no-store' }, 2200);
+            if (!res.ok) continue;
+            const info = await res.json();
+            if (info && info.ok) {
+              activeApiBase = base;
+              const wasDown = !serverConnected;
+              serverConnected = true;
+              if (reconnectTimer) { clearInterval(reconnectTimer); reconnectTimer = null; }
+              updateConnBadge('ok', `● 已连本地服务 (${base ? base.replace(/^https?:\/\//, '') : location.host})`);
+              if (wasDown && !silent) toast('已自动连接本地 Studio 服务');
+              return true;
+            }
+          } catch {}
+        }
+        serverConnected = false;
+        updateConnBadge('err', '○ 未连服务（自动重连中）');
+        ensureAutoReconnect();
+        return false;
+      })();
+      try {
+        return await probingPromise;
+      } finally {
+        probingPromise = null;
+      }
+    }
+
+    function ensureAutoReconnect() {
+      if (reconnectTimer) return;
+      reconnectTimer = setInterval(async () => {
+        if (serverConnected) {
+          clearInterval(reconnectTimer);
+          reconnectTimer = null;
+          return;
+        }
+        const ok = await probeServer(true);
+        if (ok) {
+          toast('已自动恢复连接');
+          await Promise.all([loadTopics(false, skillPage), loadBgmLedger()]);
+        }
+      }, 2800);
+    }
+
+    async function manualReconnect() {
+      const ok = await probeServer(false);
+      if (ok) {
+        await Promise.all([loadTopics(false, skillPage), loadBgmLedger()]);
+      } else {
+        renderDisconnectedState();
+      }
+    }
+
+    function renderDisconnectedState() {
+      const grid = document.getElementById('topicGrid');
+      const status = document.getElementById('topicStatus');
+      const isFile = location.protocol === 'file:' || location.origin === 'null';
+      const tip = isFile
+        ? `当前通过本地文件打开，若浏览器拦截本地接口，请直接点击右侧打开服务页：`
+        : `正在每 3 秒自动重连本地服务，启动 <code>start_studio.bat</code> 后将自动恢复：`;
+      grid.innerHTML = `<div style="grid-column:1/-1;padding:14px 16px;border-radius:12px;background:rgba(251,113,133,0.10);border:1px solid rgba(251,113,133,0.38);color:#fecdd3;font-size:13px;line-height:1.6;">
+          <strong>未连接到本地 Studio 服务（127.0.0.1:8765）</strong><br/>
+          ${tip} <a href="http://127.0.0.1:8765" style="color:#38bdf8;font-weight:700;">http://127.0.0.1:8765</a>（或先运行项目根目录的 <code>start_studio.bat</code>）。<br/>
+          <button class="btn btn-sm btn-lime" style="margin-top:8px;" onclick="manualReconnect()">立即重连</button>
+        </div>`;
+      status.textContent = '自动重连中';
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -532,20 +634,23 @@
         const res = await fetch(apiUrl(url));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        serverConnected = true;
+        updateConnBadge('ok', `● 已连本地服务 (${activeApiBase ? activeApiBase.replace(/^https?:\/\//, '') : location.host})`);
         currentTopics = data.topics || [];
         selectedTopicId = currentTopics.length ? currentTopics[0].id : null;
         renderTopics();
         status.textContent = `已加载 ${currentTopics.length} 条`;
       } catch (e) {
-        const isConn = /failed to fetch|networkerror/i.test(String(e.message || e));
-        grid.innerHTML = isConn
-          ? `<div style="grid-column:1/-1;padding:14px 16px;border-radius:12px;background:rgba(251,113,133,0.10);border:1px solid rgba(251,113,133,0.38);color:#fecdd3;font-size:13px;line-height:1.6;">
-              <strong>未连接到本地 Studio 服务（127.0.0.1:8765）</strong><br/>
-              请先双击项目根目录的 <code>start_studio.bat</code>，或运行 <code>python scripts/studio_server.py</code>，然后访问 <a href="http://127.0.0.1:8765" style="color:#38bdf8;font-weight:700;">http://127.0.0.1:8765</a>。<br/>
-              <button class="btn btn-sm btn-lime" style="margin-top:8px;" onclick="loadTopics(false, 0); loadBgmLedger();">重新连接</button>
-            </div>`
-          : `<div class="t-meta">加载失败：${escapeHtml(e.message || String(e))}</div>`;
-        status.textContent = isConn ? '未连服务' : '加载失败';
+        const isConn = /failed to fetch|networkerror|abort/i.test(String(e.message || e));
+        if (isConn) {
+          serverConnected = false;
+          updateConnBadge('err', '○ 未连服务（自动重连中）');
+          renderDisconnectedState();
+          ensureAutoReconnect();
+        } else {
+          grid.innerHTML = `<div class="t-meta">加载失败：${escapeHtml(e.message || String(e))}</div>`;
+          status.textContent = '加载失败';
+        }
       }
     }
 
@@ -800,9 +905,22 @@
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Boot
-    loadTopics(false, 0);
-    loadBgmLedger();
+    // Boot with automatic endpoint probe & reconnect
+    (async () => {
+      const ok = await probeServer(true);
+      if (ok) {
+        await Promise.all([loadTopics(false, 0), loadBgmLedger()]);
+      } else {
+        renderDisconnectedState();
+      }
+    })();
+
+    window.addEventListener('focus', () => {
+      if (!serverConnected) manualReconnect();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !serverConnected) manualReconnect();
+    });
   </script>
 </body>
 </html>

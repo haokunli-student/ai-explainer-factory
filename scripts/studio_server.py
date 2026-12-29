@@ -781,6 +781,8 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Filename")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
 
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(204)
@@ -818,6 +820,15 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+            return
+
+        if path == "/api/health":
+            self.send_json({
+                "ok": True,
+                "service": "ai-explainer-studio",
+                "port": self.server.server_port,
+                "ts": int(time.time()),
+            })
             return
 
         if path == "/api/meta":
@@ -1208,12 +1219,16 @@ class StudioHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Not found")
 
 
+class StudioServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AI Explainer Factory One-Click Studio Server")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), StudioHandler)
-    print(f"AI Explainer One-Click Studio running at http://127.0.0.1:{args.port}")
+    server = StudioServer(("127.0.0.1", args.port), StudioHandler)
+    print(f"AI Explainer One-Click Studio running at http://127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
