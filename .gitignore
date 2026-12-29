@@ -1,10 +1,12 @@
 # Generated video/cover builds (huge binary artifacts)
 builds/
 
-# Large local fonts & uploaded hero models (supply locally before rendering)
+# Large local fonts, downloaded auto-BGM cache & uploaded hero models
 assets/fonts/*.ttf
 assets/fonts/*.otf
 assets/models/hero/*.glb
+assets/bgm/auto_collected/*.mp3
+assets/bgm/auto_collected/*.wav
 
 # Python / OS / Editor artifacts
 __pycache__/

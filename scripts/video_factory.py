@@ -62,6 +62,8 @@ def _edge_tts_cmd(*args: str) -> list[str]:
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import motion_selector  # noqa: E402
+import bgm_collector  # noqa: E402
+import kinetic_engine  # noqa: E402
 
 FONT_FACE = """@font-face {
       font-family: 'NotoSansSC';
@@ -1956,8 +1958,13 @@ def main() -> None:
     parser.add_argument("--cover", action="store_true")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--speed", type=float, default=1.0, help="Final playback speed multiplier (e.g. 1.1)")
-    parser.add_argument("--bgm", default=None, help="BGM path, 'auto' (assets/bgm/), or 'none'")
+    parser.add_argument("--bgm", default=None, help="BGM path, 'auto' (collects fresh CC0/Mixkit), 'fixed' (we_never), or 'none'")
     parser.add_argument("--bgm-volume", type=float, default=0.30, help="BGM volume ratio (0.0 - 1.0)")
+    parser.add_argument("--bgm-mood", default="tech_electro", choices=("tech_electro", "editorial_chill", "cinematic_tension"))
+    parser.add_argument("--bgm-source", default="auto", choices=("auto", "openverse", "shotcraft", "local"))
+    parser.add_argument("--visual-mode", default="kinetic_2d", choices=("kinetic_2d", "classic"))
+    parser.add_argument("--punch", default="explosive", choices=("explosive", "balanced"))
+    parser.add_argument("--voice-mode", default="upgraded", choices=("upgraded", "classic"))
     parser.add_argument("--post-only", action="store_true", help="Only apply speed/BGM mastering to existing MP4")
     parser.add_argument("--scene-3d", "--prefer-3d", action="store_true", dest="scene_3d", help="Enable Sculta 3D architectural stage backdrop support (plus optional Tripo C-end hero.glb)")
     args = parser.parse_args()
@@ -2024,19 +2031,76 @@ def main() -> None:
             has_hero_glb = True
     shutil.copy2(SHARED_FONT, cover_dir / "assets" / "fonts" / "NotoSansSC-VF.ttf")
 
-    timeline = stage_audio(ep, build_dir, reuse_audio=args.reuse_audio)
-    durs = {s["id"]: s["duration"] for s in timeline["scenes"]}
     cov_cfg = ep.get("cover_3x4") or ep.get("cover_9x16")
+    is_kinetic = (args.visual_mode == "kinetic_2d" and not args.scene_3d)
 
-    (comp_dir / "s01_hook.html").write_text(build_s01(ep["s01"], durs["s01_hook"], th, bg_motion, fx_preset), encoding="utf-8")
-    (comp_dir / "s02_pain.html").write_text(build_s02(ep["s02"], durs["s02_pain"], th, bg_motion, fx_preset), encoding="utf-8")
-    (comp_dir / "s03_mech.html").write_text(build_s03(ep["s03"], durs["s03_mech"], th, bg_motion, fx_preset), encoding="utf-8")
-    (comp_dir / "s04_compare.html").write_text(build_s04(ep["s04"], durs["s04_compare"], th, bg_motion, fx_preset), encoding="utf-8")
-    (comp_dir / "s05_takeaway.html").write_text(build_s05(ep["s05"], durs["s05_takeaway"], th, bg_motion, fx_preset), encoding="utf-8")
-    (comp_dir / "captions.html").write_text(build_captions(timeline, th, style=cap_style), encoding="utf-8")
-    (build_dir / "index.html").write_text(build_index(ep, timeline, th, scene_3d=args.scene_3d, has_hero_glb=has_hero_glb), encoding="utf-8")
-    (cover_dir / "index.html").write_text(build_cover_3x4(cov_cfg, th, style=cover_style), encoding="utf-8")
-    print(f"[BUILD] {slug} | total={timeline['total_duration']}s | caps={len(timeline['captions'])} | theme={theme_name} | bg={bg_motion} | fx={fx_preset} | cover={cover_style} | presets=({ep['s01'].get('variant')},{ep['s02'].get('variant')},{ep['s03'].get('variant')},{ep['s04'].get('variant')},{ep['s05'].get('variant')},{cap_style})")
+    if is_kinetic:
+        bgm_meta = None
+        bgm_path = None
+        bgm_arg = (args.bgm or "auto").strip()
+        if bgm_arg.lower() == "none":
+            bgm_meta = None
+        elif bgm_arg.lower() == "fixed":
+            bgm_path = resolve_bgm_path("auto")
+            if bgm_path:
+                bgm_meta = {"source": "local-fixed", "title": bgm_path.stem, "creator": "local", "license": "LOCAL", "local_path": str(bgm_path)}
+        elif bgm_arg.lower() == "auto":
+            if args.bgm_source == "local":
+                bgm_path = resolve_bgm_path("auto")
+                if bgm_path:
+                    bgm_meta = {"source": "local", "title": bgm_path.stem, "creator": "local", "license": "LOCAL", "local_path": str(bgm_path)}
+            else:
+                bgm_meta = bgm_collector.collect_bgm(
+                    mood=args.bgm_mood,
+                    min_dur_sec=38.0,
+                    allow_online=(args.bgm_source in ("auto", "openverse")),
+                    prefer_fresh=True,
+                    source=args.bgm_source,
+                )
+                bgm_path = pathlib.Path(bgm_meta["local_path"])
+        else:
+            p = pathlib.Path(bgm_arg)
+            if not p.is_file():
+                p = FACTORY_ROOT / "assets" / "bgm" / bgm_arg
+            if p.is_file():
+                bgm_path = p
+                bgm_meta = {"source": "custom", "title": p.stem, "creator": "user", "license": "LOCAL", "local_path": str(p)}
+
+        beat_json = build_dir / "assets" / "audio" / "beat_data.json"
+        beat_data = kinetic_engine.analyze_or_fallback_beats(bgm_path, beat_json, target_dur=58.0)
+        if bgm_meta and bgm_meta.get("source") == "openverse":
+            k_match = float(beat_data.get("winner", {}).get("kick_match_rate", 0.0))
+            med_res = float(beat_data.get("grid_med_residual_ms", 99.0))
+            if k_match < 0.45 or med_res > 25.0:
+                print(f"[BGM ] Online track weak beat grid (match={k_match:.3f}, med_res={med_res:.1f}ms) -> fallback to shotcraft pack")
+                bgm_meta = bgm_collector.collect_bgm(mood=args.bgm_mood, min_dur_sec=38.0, allow_online=False, source="shotcraft")
+                bgm_path = pathlib.Path(bgm_meta["local_path"])
+                beat_data = kinetic_engine.analyze_or_fallback_beats(bgm_path, beat_json, target_dur=58.0)
+
+        timeline = kinetic_engine.stage_kinetic_audio(
+            ep, build_dir, beat_data, bgm_meta,
+            voice_mode=args.voice_mode,
+            punch_level=args.punch,
+            reuse_audio=args.reuse_audio,
+        )
+        (build_dir / "index.html").write_text(
+            kinetic_engine.build_kinetic_index_html(ep, timeline, th, punch_level=args.punch),
+            encoding="utf-8",
+        )
+        (cover_dir / "index.html").write_text(build_cover_3x4(cov_cfg, th, style=cover_style), encoding="utf-8")
+        print(f"[BUILD] {slug} [KINETIC_2D/{args.punch}] | total={timeline['total_duration']}s | bpm={timeline['bpm']} | bgm='{timeline['bgm_title']}' | theme={theme_name} | cover={cover_style}")
+    else:
+        timeline = stage_audio(ep, build_dir, reuse_audio=args.reuse_audio)
+        durs = {s["id"]: s["duration"] for s in timeline["scenes"]}
+        (comp_dir / "s01_hook.html").write_text(build_s01(ep["s01"], durs["s01_hook"], th, bg_motion, fx_preset), encoding="utf-8")
+        (comp_dir / "s02_pain.html").write_text(build_s02(ep["s02"], durs["s02_pain"], th, bg_motion, fx_preset), encoding="utf-8")
+        (comp_dir / "s03_mech.html").write_text(build_s03(ep["s03"], durs["s03_mech"], th, bg_motion, fx_preset), encoding="utf-8")
+        (comp_dir / "s04_compare.html").write_text(build_s04(ep["s04"], durs["s04_compare"], th, bg_motion, fx_preset), encoding="utf-8")
+        (comp_dir / "s05_takeaway.html").write_text(build_s05(ep["s05"], durs["s05_takeaway"], th, bg_motion, fx_preset), encoding="utf-8")
+        (comp_dir / "captions.html").write_text(build_captions(timeline, th, style=cap_style), encoding="utf-8")
+        (build_dir / "index.html").write_text(build_index(ep, timeline, th, scene_3d=args.scene_3d, has_hero_glb=has_hero_glb), encoding="utf-8")
+        (cover_dir / "index.html").write_text(build_cover_3x4(cov_cfg, th, style=cover_style), encoding="utf-8")
+        print(f"[BUILD] {slug} [CLASSIC] | total={timeline['total_duration']}s | caps={len(timeline['captions'])} | theme={theme_name} | bg={bg_motion} | fx={fx_preset} | cover={cover_style} | presets=({ep['s01'].get('variant')},{ep['s02'].get('variant')},{ep['s03'].get('variant')},{ep['s04'].get('variant')},{ep['s05'].get('variant')},{cap_style})")
 
     if not args.no_history:
         motion_selector.record_usage(slug, ep)
@@ -2068,11 +2132,19 @@ def main() -> None:
 
     if args.render:
         dst_mp4 = out_dir / f"{slug}.mp4"
-        print(f"[RENDER] Rendering {dst_mp4} ...")
-        subprocess.run(_hf_cmd("render", "--output", str(dst_mp4)), cwd=str(build_dir), check=True)
-        bgm_path = resolve_bgm_path(args.bgm)
-        if abs(args.speed - 1.0) > 1e-3 or bgm_path is not None:
-            post_process_video(dst_mp4, speed=args.speed, bgm_path=bgm_path, bgm_volume=args.bgm_volume)
+        if is_kinetic:
+            raw_mp4 = out_dir / f"{slug}_raw.mp4"
+            dst_nobgm = out_dir / f"{slug}_nobgm.mp4"
+            print(f"[RENDER] Rendering kinetic 2D raw MP4 -> {raw_mp4} ...")
+            subprocess.run(_hf_cmd("render", "--output", str(raw_mp4)), cwd=str(build_dir), check=True)
+            kinetic_engine.master_kinetic_outputs(raw_mp4, timeline, dst_mp4, dst_nobgm, bgm_volume=args.bgm_volume)
+            raw_mp4.unlink(missing_ok=True)
+        else:
+            print(f"[RENDER] Rendering {dst_mp4} ...")
+            subprocess.run(_hf_cmd("render", "--output", str(dst_mp4)), cwd=str(build_dir), check=True)
+            bgm_path = resolve_bgm_path(args.bgm)
+            if abs(args.speed - 1.0) > 1e-3 or bgm_path is not None:
+                post_process_video(dst_mp4, speed=args.speed, bgm_path=bgm_path, bgm_volume=args.bgm_volume)
         info = subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height,r_frame_rate,sample_rate,channels", "-of", "compact", str(dst_mp4)],
             text=True,

@@ -43,6 +43,7 @@ STUDIO_DIR = FACTORY_ROOT / "studio"
 VIDEO_FACTORY = FACTORY_ROOT / "scripts" / "video_factory.py"
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bgm_collector  # noqa: E402
 import channels_ops  # noqa: E402
 import hf_suite_workflow  # noqa: E402
 import horizon_pipeline  # noqa: E402
@@ -91,8 +92,23 @@ def get_episode_meta(ep_path: pathlib.Path, history_map: dict[str, dict]) -> dic
         data = {"slug": slug, "title": slug}
     out_dir = BUILDS_DIR / slug / "output"
     mp4_path = out_dir / f"{slug}.mp4"
+    nobgm_path = out_dir / f"{slug}_nobgm.mp4"
     cover_3x4 = out_dir / f"{slug}_cover_3x4.png"
     cover_9x16 = out_dir / f"{slug}_cover_9x16.png"
+    tl_file = BUILDS_DIR / slug / "assets" / "audio" / "timeline_data.json"
+    bgm_meta = None
+    if tl_file.exists():
+        try:
+            tl_d = json.loads(tl_file.read_text(encoding="utf-8"))
+            if tl_d.get("bgm_title"):
+                bgm_meta = {
+                    "title": tl_d.get("bgm_title"),
+                    "license": tl_d.get("bgm_license"),
+                    "source": tl_d.get("bgm_source"),
+                    "bpm": tl_d.get("bpm"),
+                }
+        except Exception:
+            pass
     cover_url = None
     if cover_3x4.exists():
         cover_url = f"/builds/{slug}/output/{slug}_cover_3x4.png"
@@ -104,11 +120,14 @@ def get_episode_meta(ep_path: pathlib.Path, history_map: dict[str, dict]) -> dic
         "has_mp4": mp4_path.exists(),
         "mp4_url": f"/builds/{slug}/output/{slug}.mp4" if mp4_path.exists() else None,
         "mp4_download_url": f"/api/download/{slug}/mp4" if mp4_path.exists() else None,
+        "nobgm_url": f"/builds/{slug}/output/{slug}_nobgm.mp4" if nobgm_path.exists() else None,
+        "nobgm_download_url": f"/api/download/{slug}/nobgm" if nobgm_path.exists() else None,
         "mp4_size_mb": round(mp4_path.stat().st_size / (1024 * 1024), 2) if mp4_path.exists() else 0,
         "has_cover": cover_url is not None,
         "cover_url": cover_url,
         "cover_download_url": f"/api/download/{slug}/cover" if cover_url else None,
         "cover_ratio": "3:4" if cover_3x4.exists() else ("9:16" if cover_9x16.exists() else None),
+        "bgm_meta": bgm_meta,
         "history": history_map.get(slug),
     }
 
@@ -480,10 +499,14 @@ def start_oneclick_job(options: dict) -> dict:
             # Save resolved styles back? Keep "auto" in JSON? Actually pass --auto-select to video_factory
             # so video_factory records it cleanly in usage_history.json.
             # Stage 4: Render video & 3:4 cover
-            speed = float(options.get("speed") or 1.1)
+            speed = float(options.get("speed") or 1.0)
             bgm_arg = str(options.get("bgm") or "auto")
+            bgm_mood = str(options.get("bgm_mood") or "tech_electro")
             bgm_vol = float(options.get("bgm_volume") if options.get("bgm_volume") is not None else 0.30)
-            _update_job(job, stage="render", stage_label=f"4. 渲染视频与封面（{speed}x 加速 + {int(bgm_vol*100)}% BGM）...")
+            visual_mode = str(options.get("visual_mode") or "kinetic_2d")
+            punch = str(options.get("punch") or "explosive")
+            voice_mode = str(options.get("voice_mode") or "upgraded")
+            _update_job(job, stage="render", stage_label=f"4. 渲染视频与封面（{visual_mode} / {punch} / {bgm_mood}）...")
             cmd = [
                 sys.executable,
                 str(VIDEO_FACTORY),
@@ -495,6 +518,10 @@ def start_oneclick_job(options: dict) -> dict:
                 "--check",
                 "--cover",
                 "--render",
+                "--visual-mode", visual_mode,
+                "--punch", punch,
+                "--voice-mode", voice_mode,
+                "--bgm-mood", bgm_mood,
                 "--speed", str(speed),
                 "--bgm", bgm_arg,
                 "--bgm-volume", str(bgm_vol),
@@ -528,17 +555,36 @@ def start_oneclick_job(options: dict) -> dict:
             )
             out_dir = BUILDS_DIR / slug / "output"
             mp4_path = out_dir / f"{slug}.mp4"
+            nobgm_path = out_dir / f"{slug}_nobgm.mp4"
             cover_path = out_dir / f"{slug}_cover_3x4.png"
             size_mb = round(mp4_path.stat().st_size / (1024 * 1024), 2) if mp4_path.exists() else 0
+
+            bgm_meta = None
+            tl_file = BUILDS_DIR / slug / "assets" / "audio" / "timeline_data.json"
+            if tl_file.exists():
+                try:
+                    tl_d = json.loads(tl_file.read_text(encoding="utf-8"))
+                    bgm_meta = {
+                        "title": tl_d.get("bgm_title"),
+                        "license": tl_d.get("bgm_license"),
+                        "source": tl_d.get("bgm_source"),
+                        "bpm": tl_d.get("bpm"),
+                        "punch": tl_d.get("punch_level", punch),
+                    }
+                except Exception:
+                    pass
 
             result = {
                 "slug": slug,
                 "title": ep_data["title"],
                 "mp4_url": f"/builds/{slug}/output/{slug}.mp4" if mp4_path.exists() else None,
+                "nobgm_url": f"/builds/{slug}/output/{slug}_nobgm.mp4" if nobgm_path.exists() else None,
                 "cover_url": f"/builds/{slug}/output/{slug}_cover_3x4.png" if cover_path.exists() else None,
                 "mp4_download_url": f"/api/download/{slug}/mp4" if mp4_path.exists() else None,
+                "nobgm_download_url": f"/api/download/{slug}/nobgm" if nobgm_path.exists() else None,
                 "cover_download_url": f"/api/download/{slug}/cover" if cover_path.exists() else None,
                 "mp4_size_mb": size_mb,
+                "bgm_meta": bgm_meta,
                 "selected_styles": styles,
                 **titles_pkg,
             }
@@ -771,6 +817,27 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json({"files": list_bgm_files()})
             return
 
+        if path == "/api/bgm/ledger":
+            self.send_json(bgm_collector.get_bgm_library())
+            return
+
+        if path.startswith("/assets/bgm/"):
+            rel = urllib.parse.unquote(path[len("/assets/bgm/"):])
+            target = (BGM_DIR / rel).resolve()
+            if not str(target).startswith(str(BGM_DIR.resolve())) or not target.is_file():
+                self.send_error(404, "BGM file not found")
+                return
+            ctype, _ = mimetypes.guess_type(str(target))
+            data = target.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "audio/mpeg")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path == "/api/models":
             self.send_json(list_models())
             return
@@ -911,6 +978,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             if kind == "mp4":
                 target = out_dir / f"{slug}.mp4"
                 ctype = "video/mp4"
+            elif kind == "nobgm":
+                target = out_dir / f"{slug}_nobgm.mp4"
+                ctype = "video/mp4"
             elif kind == "cover":
                 c34 = out_dir / f"{slug}_cover_3x4.png"
                 c916 = out_dir / f"{slug}_cover_9x16.png"
@@ -1019,6 +1089,32 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": True, "job": job})
             except Exception as exc:
                 self.send_json({"error": str(exc)}, 400)
+            return
+
+        if path == "/api/bgm/collect":
+            try:
+                body = self.read_body_json()
+                mood = str(body.get("mood") or "tech_electro").strip()
+                source = str(body.get("source") or "auto").strip()
+                allow_online = bool(body.get("allow_online", True))
+                entry = bgm_collector.collect_bgm(
+                    mood=mood,
+                    min_dur_sec=38.0,
+                    allow_online=allow_online,
+                    prefer_fresh=True,
+                    source=source,
+                )
+                lp = pathlib.Path(entry.get("local_path", ""))
+                preview_url = None
+                if lp.is_file():
+                    try:
+                        rel = lp.resolve().relative_to(BGM_DIR.resolve()).as_posix()
+                        preview_url = "/assets/bgm/" + "/".join(urllib.parse.quote(seg) for seg in rel.split("/"))
+                    except Exception:
+                        preview_url = None
+                self.send_json({"ok": True, "track": {**entry, "url": preview_url}})
+            except Exception as exc:
+                self.send_json({"error": str(exc)}, 500)
             return
 
         if path == "/api/bgm/upload":

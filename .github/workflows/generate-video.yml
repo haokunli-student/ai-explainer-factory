@@ -49,43 +49,45 @@ on:
         type: string
         default: ""
       voice:
-        description: "中文配音音色"
+        description: "中文配音音色（默认云健播音增强）"
         required: true
         type: choice
-        default: zh-CN-YunxiNeural
+        default: zh-CN-YunjianNeural
         options:
+          - zh-CN-YunjianNeural
           - zh-CN-YunxiNeural
           - zh-CN-XiaoxiaoNeural
-          - zh-CN-YunjianNeural
           - zh-CN-YunyangNeural
-      speed:
-        description: "成片倍速"
+      visual_mode:
+        description: "视觉引擎（推荐全画幅炸裂卡点 2D 去 PPT）"
         required: true
         type: choice
-        default: "1.1"
+        default: kinetic_2d
         options:
-          - "1.1"
-          - "1.0"
+          - kinetic_2d
+          - classic
+      bgm_mood:
+        description: "自动搜集 BGM 情绪（Openverse CC0 / Mixkit）"
+        required: true
+        type: choice
+        default: tech_electro
+        options:
+          - tech_electro
+          - editorial_chill
+          - cinematic_tension
       use_bgm:
-        description: "加速后自动混入仓库 BGM（we_never_若如初见.mp3）"
+        description: "自动搜集配乐并启用人声闪避卡点"
         required: false
         type: boolean
         default: true
-      bgm_volume:
-        description: "BGM 音量比例（默认 0.30 即 30%）"
-        required: false
+      punch:
+        description: "卡点炸裂强度（冲击波 + RGB 闪切）"
+        required: true
         type: choice
-        default: "0.30"
+        default: explosive
         options:
-          - "0.30"
-          - "0.20"
-          - "0.40"
-          - "0.15"
-      scene_3d:
-        description: "启用 Sculta 3D 舞台背景（CPU 渲染较慢）"
-        required: false
-        type: boolean
-        default: false
+          - explosive
+          - balanced
       run_check:
         description: "渲染前执行 hyperframes check 校验"
         required: false
@@ -111,12 +113,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install ffmpeg & edge-tts
+      - name: Install ffmpeg, edge-tts & beat analysis libs
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           python -m pip install --upgrade pip -q
-          pip install -q edge-tts
+          pip install -q edge-tts numpy scipy librosa
 
       - name: Install HyperFrames CLI
         run: |
@@ -154,7 +156,7 @@ jobs:
 
           choice = os.environ.get("TOPIC_CHOICE", "auto").strip()
           mode = os.environ.get("MODE", "horizon").strip()
-          voice = os.environ.get("VOICE", "zh-CN-YunxiNeural").strip()
+          voice = os.environ.get("VOICE", "zh-CN-YunjianNeural").strip()
           key = choice.split("｜", 1)[0].strip()
 
           ep_data = None
@@ -187,7 +189,7 @@ jobs:
                   topic = {
                       "title": ct,
                       "metric": os.environ.get("CUSTOM_METRIC", "").strip(),
-                      "keyword": ct[:6],
+                      "keyword": ct[:10],
                       "summary": ct,
                   }
                   ep_data = horizon_pipeline.build_episode_json(topic, voice=voice)
@@ -215,27 +217,24 @@ jobs:
               f.write(f"title={title}\n")
           EOF
 
-      - name: Render MP4 & 3:4 Cover
+      - name: Render MP4, No-BGM MP4 & 3:4 Cover
         env:
           EP_PATH: ${{ steps.ep.outputs.path }}
           EP_SLUG: ${{ steps.ep.outputs.slug }}
-          SPEED: ${{ inputs.speed }}
+          VISUAL_MODE: ${{ inputs.visual_mode }}
+          BGM_MOOD: ${{ inputs.bgm_mood }}
           USE_BGM: ${{ inputs.use_bgm }}
-          BGM_VOLUME: ${{ inputs.bgm_volume }}
-          SCENE_3D: ${{ inputs.scene_3d }}
+          PUNCH: ${{ inputs.punch }}
           RUN_CHECK: ${{ inputs.run_check }}
         run: |
-          ARGS=("$EP_PATH" "--auto-select" "--cover" "--render" "--speed" "$SPEED" "--no-history")
+          ARGS=("$EP_PATH" "--auto-select" "--cover" "--render" "--visual-mode" "$VISUAL_MODE" "--punch" "$PUNCH" "--voice-mode" "upgraded" "--bgm-mood" "$BGM_MOOD" "--no-history")
           if [ "$USE_BGM" = "true" ]; then
-            ARGS+=("--bgm" "auto" "--bgm-volume" "$BGM_VOLUME")
+            ARGS+=("--bgm" "auto" "--bgm-volume" "0.60")
           else
             ARGS+=("--bgm" "none")
           fi
           if [ "$RUN_CHECK" = "true" ]; then
             ARGS+=("--check")
-          fi
-          if [ "$SCENE_3D" = "true" ]; then
-            ARGS+=("--scene-3d")
           fi
           echo "Running: python scripts/video_factory.py ${ARGS[*]}"
           python scripts/video_factory.py "${ARGS[@]}"
@@ -246,9 +245,10 @@ jobs:
           EP_PATH: ${{ steps.ep.outputs.path }}
           EP_SLUG: ${{ steps.ep.outputs.slug }}
           EP_TITLE: ${{ steps.ep.outputs.title }}
+          VISUAL_MODE: ${{ inputs.visual_mode }}
+          BGM_MOOD: ${{ inputs.bgm_mood }}
           USE_BGM: ${{ inputs.use_bgm }}
-          BGM_VOLUME: ${{ inputs.bgm_volume }}
-          SPEED: ${{ inputs.speed }}
+          PUNCH: ${{ inputs.punch }}
         run: |
           OUT_DIR="builds/$EP_SLUG/output"
           python scripts/channels_ops.py "$EP_PATH" > "$OUT_DIR/channels_ops.txt"
@@ -258,10 +258,16 @@ jobs:
           import channels_ops
           ep_data = json.loads(pathlib.Path(os.environ["EP_PATH"]).read_text(encoding="utf-8"))
           pack = channels_ops.generate_channels_pack(ep_data.get("title", ""), ep_data=ep_data)
-          bgm_info = f"已混入 BGM（音量 {int(float(os.environ['BGM_VOLUME'])*100)}%）" if os.environ.get("USE_BGM") == "true" else "无 BGM"
-          print(f"## 🎬 成片已生成：`{os.environ['EP_SLUG']}`")
+          slug = os.environ["EP_SLUG"]
+          tl_path = pathlib.Path("builds") / slug / "assets" / "audio" / "timeline_data.json"
+          bgm_line = "无 BGM"
+          if tl_path.exists():
+              tl = json.loads(tl_path.read_text(encoding="utf-8"))
+              if os.environ.get("USE_BGM") == "true" and tl.get("bgm_title"):
+                  bgm_line = f"{tl.get('bgm_title')} ({tl.get('bgm_license')}) · {tl.get('bpm')} BPM 自动闪避"
+          print(f"## 🎬 成片已生成：`{slug}`")
           print(f"**主题**：{os.environ['EP_TITLE']}")
-          print(f"**音频**：{os.environ['SPEED']}x 倍速 · {bgm_info}\n")
+          print(f"**引擎**：`{os.environ['VISUAL_MODE']}` / `{os.environ['PUNCH']}` | **配乐**：{bgm_line}\n")
           print(f"- 合规门禁 (Easel)：{pack['quality_gate']['verdict']}")
           print(f"- 搜一搜 SEO (Easel)：{pack['seo_audit']['score']}")
           print(f"- 五幕节拍 (ViMax)：{pack['pacing_check']['score']}\n")
@@ -272,19 +278,17 @@ jobs:
           print("```text")
           print(pack["channels_desc"])
           print("```")
-          print("\n### 🪝 Easel 6大黄金钩子")
-          for h in pack["hooks_6"]:
-              print(f"- **{h['formula']}**：{h['line1']} / {h['line2']}")
-          print("\n> 在本页面底部 **Artifacts** 区域即可直接下载 `.mp4` 成片、`_cover_3x4.png` 封面与 `channels_ops.txt` 文案。")
+          print("\n> 在本页面底部 **Artifacts** 区域即可直接下载完整版 `.mp4`、纯净版 `_nobgm.mp4`、`_cover_3x4.png` 封面与 `channels_ops.txt` 文案。")
           EOF
 
-      - name: Upload video, cover & copy artifacts
+      - name: Upload video, no-bgm, cover & copy artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ai-explainer-${{ steps.ep.outputs.slug }}
           path: |
             builds/${{ steps.ep.outputs.slug }}/output/${{ steps.ep.outputs.slug }}.mp4
+            builds/${{ steps.ep.outputs.slug }}/output/${{ steps.ep.outputs.slug }}_nobgm.mp4
             builds/${{ steps.ep.outputs.slug }}/output/${{ steps.ep.outputs.slug }}_cover_3x4.png
             builds/${{ steps.ep.outputs.slug }}/output/channels_ops.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14

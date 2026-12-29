@@ -1330,7 +1330,7 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
         slug = f"ai_topic_{digest}"
 
     seed = topic.get("script_seed") or _make_generic_seed(raw_title, keyword, metric, summary)
-    short_kw = keyword[:6]
+    short_kw = keyword[:14]
     if workflow == "auto" or (workflow is None and topic.get("install_cmd")):
         resolved_wf, _ = select_skill_workflow(topic)
         wf_cfg = SKILL_WORKFLOWS.get(resolved_wf)
@@ -1410,7 +1410,11 @@ def build_episode_json(topic: dict, voice: str = "zh-CN-YunxiNeural", workflow: 
                 [f"第一步：{seed['layers'][0]}", [seed["layers"][0][:4]], "cyan"],
                 [f"第二步：{seed['layers'][1]}", [seed["layers"][1][:4]], "cyan"],
                 [f"最后：{seed['layers'][2]}", [seed["layers"][2][:4]], "lime"],
-                [f"达成{seed['output_label']}", [seed["output_label"][:4]], "lime"],
+                [
+                    seed["output_label"] if ("达成" in seed["output_label"] or "实测" in seed["output_label"]) else f"达成{seed['output_label']}",
+                    [seed["output_label"][:4]],
+                    "lime",
+                ],
             ],
         },
         "s04": {
